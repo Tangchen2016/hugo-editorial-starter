@@ -430,34 +430,49 @@
   }
 
   // UI & Reading FX Hooks
-  function applyUiFx() {
+  function applyUiFx(justToggled) {
     const set = getUiFxSet();
     VALID_UIFX.forEach(fx => html.classList.toggle('uifx-' + fx, set.has(fx)));
     updateProgress();
-    if (set.has('typewriter')) runTypewriter();
+    if (justToggled === 'typewriter' && set.has('typewriter')) runTypewriter(true);
+    else if (set.has('typewriter')) runTypewriter(false);
+    if (justToggled === 'reveal' && set.has('reveal')) replayReveal();
+  }
+
+  function replayReveal() {
+    const els = document.querySelectorAll('.fx-card, .card, .featured, .style-card');
+    els.forEach((el, idx) => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = `fxReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 25, 350)}ms both`;
+    });
   }
 
   function updateProgress() {
     if (!progEl) return;
-    if (!getUiFxSet().has('progress')) { progEl.style.width = '0%'; return; }
+    if (!getUiFxSet().has('progress')) { progEl.style.width = '0%'; progEl.style.opacity = '0'; return; }
+    progEl.style.opacity = '1';
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+    const pct = max > 0 ? Math.min(100, Math.max(8, (window.scrollY / max) * 100)) : 100;
     progEl.style.width = pct.toFixed(1) + '%';
   }
 
-  function runTypewriter() {
-    const p = document.querySelector('.home-head p');
-    if (!p || p.dataset.typedDone) return;
+  function runTypewriter(forceReplay) {
+    const candidates = Array.from(document.querySelectorAll('.home-head p')).filter(el => el.offsetParent !== null);
+    const p = candidates[0] || document.querySelector('.home-head p');
+    if (!p) return;
+    if (p.dataset.typedDone && !forceReplay) return;
+    if (p._twTimer) clearInterval(p._twTimer);
     const full = p.dataset.fullText || p.textContent;
     p.dataset.fullText = full;
     p.dataset.typedDone = '1';
     p.textContent = '';
     let idx = 0;
-    const timer = setInterval(() => {
+    p._twTimer = setInterval(() => {
       idx++;
       p.textContent = full.slice(0, idx);
-      if (idx >= full.length) clearInterval(timer);
-    }, 26);
+      if (idx >= full.length) { clearInterval(p._twTimer); p._twTimer = null; }
+    }, 24);
   }
 
   // Card 3D tilt & Card border spotlight glow
@@ -474,9 +489,10 @@
       card.style.setProperty('--my', (ry * 100).toFixed(1) + '%');
     }
     if (set.has('tilt')) {
-      const tx = (0.5 - ry) * 6;
-      const ty = (rx - 0.5) * 6;
-      card.style.transform = `perspective(700px) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg) translateY(-2px)`;
+      const tx = (0.5 - ry) * 16;
+      const ty = (rx - 0.5) * 16;
+      card.style.transform = `perspective(650px) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg) scale(1.025)`;
+      card.style.boxShadow = `${(-ty * 0.9).toFixed(1)}px ${(tx * 0.9 + 6).toFixed(1)}px 20px rgba(0,0,0,0.10)`;
     }
   }, { passive: true });
 
@@ -484,6 +500,7 @@
     const card = e.target.closest('.card, .featured, .fx-card, .style-card');
     if (card && !card.contains(e.relatedTarget)) {
       card.style.transform = '';
+      card.style.boxShadow = '';
     }
   });
 
@@ -520,7 +537,7 @@
     const val = Array.from(set).join(',');
     html.setAttribute('data-uifx', val);
     localStorage.setItem('blog-uifx', val);
-    applyUiFx();
+    applyUiFx(fx);
     window.dispatchEvent(new CustomEvent('blog-fx-change'));
   };
 

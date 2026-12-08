@@ -653,48 +653,44 @@
       position: fixed;
       top: 0;
       left: 0;
-      height: 2.5px;
+      height: 4px;
       width: 0%;
       background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
       z-index: 90;
       pointer-events: none;
-      transition: width 0.08s linear;
+      transition: width 0.08s linear, opacity 0.2s;
     }
-    html.uifx-gridbg body::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 520px;
-      pointer-events: none; z-index: 0;
+    html.uifx-gridbg body {
       background-image:
-        linear-gradient(to right, rgba(131,126,115,0.09) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(131,126,115,0.09) 1px, transparent 1px),
-        radial-gradient(circle, rgba(131,126,115,0.22) 1px, transparent 1px);
-      background-size: 48px 48px, 48px 48px, 24px 24px;
-      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
-      mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+        linear-gradient(to right, rgba(131,126,115,0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(131,126,115,0.16) 1px, transparent 1px),
+        radial-gradient(circle, rgba(131,126,115,0.32) 1.2px, transparent 1.2px);
+      background-size: 44px 44px, 44px 44px, 22px 22px;
     }
     html.uifx-cursorblink .home-head h1::after {
       content: "";
       display: inline-block;
-      width: 0.11em; height: 0.8em;
-      margin-left: 6px; vertical-align: -0.05em;
+      width: 0.14em; height: 0.82em;
+      margin-left: 8px; vertical-align: -0.06em;
       background: var(--accent);
-      animation: fxBlink 1.1s steps(1, end) infinite;
+      animation: fxBlink 1.05s steps(1, end) infinite;
     }
     @keyframes fxBlink { 0%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
-    @keyframes fxReveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fxReveal { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     html.uifx-reveal .home-head,
     html.uifx-reveal .featured,
     html.uifx-reveal .card,
     html.uifx-reveal .fx-card { animation: fxReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    html.uifx-cardglow .card,
-    html.uifx-cardglow .featured,
-    html.uifx-cardglow .fx-card,
-    html.uifx-cardglow .style-card {
-      background-image: radial-gradient(240px circle at var(--mx, -200px) var(--my, -200px), var(--accent-soft), transparent 72%);
+    html.uifx-cardglow .card:hover,
+    html.uifx-cardglow .featured:hover,
+    html.uifx-cardglow .fx-card:hover,
+    html.uifx-cardglow .style-card:hover {
+      background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%);
+      border-color: var(--accent);
     }
     html.uifx-magnetic .nav-right a:hover,
-    html.uifx-magnetic .nav-right button:hover { transform: translateY(-2px); }
+    html.uifx-magnetic .nav-right button:hover { transform: translateY(-3px) scale(1.04); color: var(--accent); }
     #cursorGlow {
       position: fixed;
       top: 0; left: 0;
@@ -2677,6 +2673,6 @@
       });
     })();
   </script>
-  <script defer src="/js/effects.js?v=2"></script>
+  <script defer src="/js/effects.js?v=3"></script>
 </body>
 </html>
