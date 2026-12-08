@@ -61,9 +61,9 @@
     </div>
   {{ end }}
 
-  <div id="gridHeadSentinel" aria-hidden="true" style="height:1px;margin-top:38px;margin-bottom:-1px;pointer-events:none;"></div>
+  <div class="grid-title-row"><h3>全部文章</h3></div>
+  <div id="gridHeadSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px;pointer-events:none;"></div>
   <div class="grid-head">
-    <h3>全部文章</h3>
     <div class="cat-tabs" id="catTabs">
       <button class="cat-tab on" data-cat="all" type="button">全部 ({{ len $posts }})</button>
       {{ range .Site.Taxonomies.categories.ByCount }}
