@@ -1,0 +1,123 @@
+{{ define "main" }}
+  {{ $hasTOC := and (eq .Section "blog") (.TableOfContents) }}
+  {{ $cover := .Resources.GetMatch "cover.*" }}
+
+  <div class="article-layout{{ if not $hasTOC }} no-toc{{ end }}">
+    <article>
+      <header class="article-head">
+        {{ with .Params.categories }}
+          <div class="kicker">{{ index . 0 }}</div>
+        {{ end }}
+        <h1>{{ .Title }}</h1>
+        {{ if eq .Section "blog" }}
+          <div class="article-meta">
+            <span>{{ .Date.Format "2006-01-02" }}</span>
+            <span>·</span>
+            <span>{{ .WordCount }} 字</span>
+            <span>·</span>
+            <span>约 {{ .ReadingTime }} 分钟阅读</span>
+          </div>
+        {{ end }}
+      </header>
+
+      {{ with $cover }}
+        <div class="article-cover">
+          <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" />
+        </div>
+      {{ end }}
+
+      {{ if $hasTOC }}
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          {{ .TableOfContents }}
+        </details>
+      {{ end }}
+
+      <div class="prose">
+        {{ .Content }}
+      </div>
+
+      {{ if eq .Section "blog" }}
+        {{ $current := . }}
+        {{ $curCat := "" }}
+        {{ with .Params.categories }}{{ $curCat = index . 0 }}{{ end }}
+        {{ $allBlog := where .Site.RegularPages "Section" "blog" }}
+        {{ $related := slice }}
+        {{ range $allBlog }}
+          {{ if and (ne .RelPermalink $current.RelPermalink) (lt (len $related) 3) }}
+            {{ $pCat := "" }}
+            {{ with .Params.categories }}{{ $pCat = index . 0 }}{{ end }}
+            {{ if and $curCat (eq $pCat $curCat) }}
+              {{ $related = $related | append . }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+        {{ if lt (len $related) 3 }}
+          {{ range $allBlog }}
+            {{ if and (ne .RelPermalink $current.RelPermalink) (lt (len $related) 3) }}
+              {{ if not (in $related .) }}
+                {{ $related = $related | append . }}
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+
+        {{ if gt (len $related) 0 }}
+          <section class="related-section">
+            <div class="rec-head">
+              <h3>延伸阅读</h3>
+              {{ if $curCat }}<span class="rec-sub">同属「{{ $curCat }}」及相关推荐</span>{{ end }}
+            </div>
+            <div class="related-grid">
+              {{ range $related }}
+                {{ $rcover := .Resources.GetMatch "cover.*" }}
+                {{ $rcat := "" }}
+                {{ with .Params.categories }}{{ $rcat = index . 0 }}{{ end }}
+                <a class="related-card" href="{{ .RelPermalink }}">
+                  {{ with $rcover }}
+                    <div class="related-cover">
+                      <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" />
+                    </div>
+                  {{ end }}
+                  <div class="related-body">
+                    <div>
+                      {{ if $rcat }}<div class="kicker" style="margin-bottom: 6px;">{{ $rcat }}</div>{{ end }}
+                      <h4>{{ .Title }}</h4>
+                    </div>
+                    <div class="related-meta">{{ .Date.Format "2006-01-02" }} · {{ .ReadingTime }} 分钟</div>
+                  </div>
+                </a>
+              {{ end }}
+            </div>
+          </section>
+        {{ end }}
+
+        <nav class="pager">
+          {{ with .PrevInSection }}
+            <a class="pager-card" href="{{ .RelPermalink }}">
+              <div class="pager-label">← 上一篇</div>
+              <div class="pager-title">{{ .Title }}</div>
+            </a>
+          {{ else }}
+            <div class="pager-empty"></div>
+          {{ end }}
+          {{ with .NextInSection }}
+            <a class="pager-card next" href="{{ .RelPermalink }}">
+              <div class="pager-label">下一篇 →</div>
+              <div class="pager-title">{{ .Title }}</div>
+            </a>
+          {{ end }}
+        </nav>
+      {{ end }}
+    </article>
+
+    {{ if $hasTOC }}
+      <aside class="toc-box">
+        <div class="toc-title">目录</div>
+        <div class="toc-scroll">
+          {{ .TableOfContents }}
+        </div>
+      </aside>
+    {{ end }}
+  </div>
+{{ end }}

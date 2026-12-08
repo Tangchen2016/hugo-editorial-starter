@@ -1,0 +1,119 @@
+{{ define "main" }}
+  {{ $posts := where .Site.RegularPages "Section" "blog" }}
+  {{ $featured := index $posts 0 }}
+
+  {{/* Curated recommended posts: mark frontmatter with `featured: true` */}}
+  {{ $recommended := where $posts "Params.featured" true }}
+
+  <section class="home-head">
+    <h1>{{ .Site.Params.homeHeading | default "技术写作与系统思考" }}</h1>
+    <p>{{ .Site.Params.homeSubtitle | default "一个专注长文阅读体验的 Hugo 暖纸极简博客模板：零外部主题依赖、开箱即用。" }}</p>
+  </section>
+
+  {{ with $featured }}
+    {{ $cover := .Resources.GetMatch "cover.*" }}
+    <a class="featured" href="{{ .RelPermalink }}">
+      <div class="featured-body">
+        <div class="kicker">
+          最新文章{{ with .Params.categories }} · {{ index . 0 }}{{ end }}
+          <span>{{ .Date.Format "2006-01-02" }}</span>
+        </div>
+        <h2>{{ .Title }}</h2>
+        <p>{{ .Description }}</p>
+      </div>
+      {{ with $cover }}
+        <div class="featured-cover">
+          <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" />
+        </div>
+      {{ end }}
+    </a>
+  {{ end }}
+
+  {{ if gt (len $recommended) 0 }}
+    <div class="rec-head">
+      <h3>精选推荐</h3>
+      <span class="rec-sub">跨主题挑出的 {{ len $recommended }} 篇代表作</span>
+    </div>
+    <div class="highlight-grid">
+      {{ range $recommended }}
+        {{ $cover := .Resources.GetMatch "cover.*" }}
+        {{ $cat := "" }}
+        {{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+        <a class="card" href="{{ .RelPermalink }}">
+          {{ with $cover }}
+            <div class="card-cover">
+              <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" />
+            </div>
+          {{ end }}
+          <div class="card-body">
+            <div>
+              {{ if $cat }}<div class="kicker">{{ $cat }}</div>{{ end }}
+              <h4>{{ .Title }}</h4>
+              <p>{{ .Description }}</p>
+            </div>
+            <div class="card-foot">
+              <span>{{ .Date.Format "2006-01-02" }}</span>
+              <span>{{ .ReadingTime }} 分钟</span>
+            </div>
+          </div>
+        </a>
+      {{ end }}
+    </div>
+  {{ end }}
+
+  <div class="grid-head">
+    <h3>全部文章</h3>
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab on" data-cat="all" type="button">全部 ({{ len $posts }})</button>
+      {{ range .Site.Taxonomies.categories.ByCount }}
+        <button class="cat-tab" data-cat="{{ lower .Page.Title }}" type="button">{{ .Page.Title }} ({{ .Count }})</button>
+      {{ end }}
+    </div>
+  </div>
+
+  <div class="post-list" id="postList" style="border-top: none;">
+    {{ range $posts }}
+      {{ $cover := .Resources.GetMatch "cover.*" }}
+      {{ $cat := "" }}
+      {{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+      <a class="post-row" href="{{ .RelPermalink }}" data-cat="{{ lower $cat }}">
+        <div class="row-date">{{ .Date.Format "2006-01-02" }}</div>
+        <div class="row-main">
+          <div class="row-title">{{ .Title }}</div>
+          <div class="row-desc">{{ .Description }}</div>
+          <div class="row-pills">
+            {{ if $cat }}<span class="row-cat">{{ $cat }}</span>{{ end }}
+            {{ with .Params.tags }}
+              {{ range first 4 . }}<span class="row-tag">{{ . }}</span>{{ end }}
+            {{ end }}
+          </div>
+        </div>
+        <div class="row-side">
+          {{ with $cover }}
+            <div class="row-thumb">
+              <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" />
+            </div>
+          {{ end }}
+          <span class="row-meta">{{ .ReadingTime }} 分钟阅读</span>
+        </div>
+      </a>
+    {{ end }}
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('#catTabs .cat-tab');
+      const rows = document.querySelectorAll('#postList .post-row');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const cat = tab.getAttribute('data-cat');
+          tabs.forEach(t => t.classList.toggle('on', t === tab));
+          rows.forEach(row => {
+            const match = cat === 'all' || row.getAttribute('data-cat') === cat;
+            row.style.display = match ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+{{ end }}

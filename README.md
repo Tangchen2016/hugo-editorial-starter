@@ -1,0 +1,83 @@
+# Hugo Editorial Starter
+
+> 一个专注长文阅读体验的 **Hugo 暖纸极简博客模板** —— 零外部主题依赖、开箱即用。
+
+🌐 **线上实装效果**：[https://blog.tangchen02.top/](https://blog.tangchen02.top/)
+
+---
+
+## 核心特性
+
+- **暖纸纸媒视觉体系**：暖米纸底（`#F6F4EE`）× 炭墨正文（`#1A1917`）× 朱砂点缀（`#C85A32`），内置深浅色主题切换与系统偏好记忆。
+- **零外部主题依赖**：全站样式、交互与模板仅由 `layouts/` 下 6 个原生 Hugo 模板构成，无需 Node.js、Tailwind 或 Git Submodule。
+- **首页三层信息架构**：最新文章 Hero 卡片 + 跨主题「精选推荐」网格 + 吸顶毛玻璃分类筛选列表。
+- **两级专题分类体系**：通过 `data/category_groups.yaml` 将文章 `categories` 自由归组到宏观知识板块。
+- **零后端 `⌘K` / `Ctrl+K` 全局搜索**：构建期自动生成 `/index.json`，支持标题、分类、标签与摘要的毫秒级检索与键盘导航。
+- **长文阅读增强**：
+  - 桌面端单轨 Scroll-Spy 目录 + 移动端可折叠目录
+  - [KaTeX](https://katex.org/) 行内 / 块级数学公式渲染
+  - 点击图片 Lightbox 放大查看
+  - 移动端响应式表格横向滚动
+  - 基于分类与标签的「延伸阅读」卡片推荐
+- **原生矢量品牌标**：内联 SVG Logo 与支持 `prefers-color-scheme: dark` 自适应的 `favicon.svg`。
+
+---
+
+## 快速开始
+
+确保本地已安装 **Hugo Extended**（建议 `v0.140+`）：
+
+```bash
+git clone https://github.com/Tangchen2016/hugo-editorial-starter.git
+cd hugo-editorial-starter
+hugo server
+```
+
+打开浏览器访问 `http://localhost:1313/` 即可预览。
+
+构建生产静态文件：
+
+```bash
+hugo --minify --cleanDestinationDir
+```
+
+---
+
+## 自定义指南
+
+1. **修改站点品牌与链接**：编辑 [`config/_default/hugo.toml`](config/_default/hugo.toml) 中的 `[params]`（`brand`、`tagline`、`homeHeading`、`homeSubtitle`、`footerText`、`github`）。
+2. **自定义两级专题分类**：编辑 [`data/category_groups.yaml`](data/category_groups.yaml)。
+3. **新增文章**：在 `content/blog/<your-slug>/` 下创建 `index.md` 与封面图 `cover.jpg`（或 `cover.svg`）；在 Frontmatter 中添加 `featured: true` 即可进入首页「精选推荐」。
+4. **替换 Logo 与图标**：替换 `static/favicon.svg`、`static/favicon-32x32.png`、`static/apple-touch-icon.png` 以及 `layouts/_default/baseof.html` 中的 `.brand-mark` SVG。
+
+---
+
+## 目录结构
+
+```text
+.
+├── config/_default/
+│   ├── hugo.toml               # 站点基础信息与自定义参数
+│   └── markup.toml             # Goldmark 与 KaTeX 透传配置
+├── content/
+│   ├── _index.md               # 首页入口
+│   ├── about/index.md          # 关于页
+│   └── blog/                   # 示例文章（Page Bundle 结构）
+├── data/
+│   └── category_groups.yaml    # 两级专题分类配置
+├── layouts/
+│   ├── _default/
+│   │   ├── baseof.html         # 全局样式、导航、⌘K 搜索、Lightbox 与脚本
+│   │   ├── list.html           # 归档 / 分类列表页
+│   │   ├── single.html         # 长文阅读页与 Scroll-Spy 目录
+│   │   └── terms.html          # 两级专题分类总览页
+│   ├── index.html              # 首页模板
+│   └── index.json              # 全局搜索 JSON 索引模板
+└── static/                     # 自适应 SVG Favicon 与 PNG 图标
+```
+
+---
+
+## License
+
+[MIT](LICENSE) © Skyblue

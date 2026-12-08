@@ -1,0 +1,79 @@
+{{ define "main" }}
+  <section class="home-head">
+    <h1>{{ .Title }}</h1>
+    <p>共 {{ len .Pages }} 篇文章。</p>
+  </section>
+
+  {{ if eq .Section "blog" }}
+    <div class="grid-head" style="margin-top: 24px;">
+      <input class="tag-search" id="blogSearch" type="search" placeholder="搜索标题、分类或标签，如 MCP、MoE、开源..." autocomplete="off" />
+      <div class="cat-tabs" id="listCatTabs">
+        <button class="cat-tab on" data-cat="all" type="button">全部 ({{ len .Pages }})</button>
+        {{ range .Site.Taxonomies.categories.ByCount }}
+          <button class="cat-tab" data-cat="{{ lower .Page.Title }}" type="button">{{ .Page.Title }} ({{ .Count }})</button>
+        {{ end }}
+      </div>
+    </div>
+  {{ end }}
+
+  <div class="post-list" id="archiveList" style="margin-top: {{ if eq .Section "blog" }}0{{ else }}24px{{ end }};{{ if eq .Section "blog" }} border-top: none;{{ end }}">
+    {{ range .Pages }}
+      {{ $cover := .Resources.GetMatch "cover.*" }}
+      {{ $cat := "" }}
+      {{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+      {{ $tagsStr := "" }}
+      {{ with .Params.tags }}{{ $tagsStr = delimit . " " }}{{ end }}
+      <a class="post-row" href="{{ .RelPermalink }}" data-cat="{{ lower $cat }}" data-search="{{ lower (printf "%s %s %s %s" .Title .Description $cat $tagsStr) }}">
+        <div class="row-date">{{ .Date.Format "2006-01-02" }}</div>
+        <div class="row-main">
+          <div class="row-title">{{ .Title }}</div>
+          <div class="row-desc">{{ .Description }}</div>
+          <div class="row-pills">
+            {{ if $cat }}<span class="row-cat">{{ $cat }}</span>{{ end }}
+            {{ with .Params.tags }}
+              {{ range first 4 . }}<span class="row-tag">{{ . }}</span>{{ end }}
+            {{ end }}
+          </div>
+        </div>
+        <div class="row-side">
+          {{ with $cover }}
+            <div class="row-thumb">
+              <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" />
+            </div>
+          {{ end }}
+          <span class="row-meta">{{ .ReadingTime }} 分钟阅读</span>
+        </div>
+      </a>
+    {{ end }}
+  </div>
+
+  {{ if eq .Section "blog" }}
+    <script>
+      (function () {
+        const tabs = document.querySelectorAll('#listCatTabs .cat-tab');
+        const rows = document.querySelectorAll('#archiveList .post-row');
+        const search = document.getElementById('blogSearch');
+        let activeCat = 'all';
+
+        function applyFilter() {
+          const q = (search ? search.value.trim().toLowerCase() : '');
+          rows.forEach(row => {
+            const catOk = activeCat === 'all' || row.getAttribute('data-cat') === activeCat;
+            const textOk = !q || (row.getAttribute('data-search') || '').includes(q);
+            row.style.display = (catOk && textOk) ? '' : 'none';
+          });
+        }
+
+        tabs.forEach(tab => {
+          tab.addEventListener('click', () => {
+            activeCat = tab.getAttribute('data-cat');
+            tabs.forEach(t => t.classList.toggle('on', t === tab));
+            applyFilter();
+          });
+        });
+
+        if (search) search.addEventListener('input', applyFilter);
+      })();
+    </script>
+  {{ end }}
+{{ end }}

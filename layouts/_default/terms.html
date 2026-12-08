@@ -1,0 +1,271 @@
+{{ define "main" }}
+  {{ $totalPosts := len (where .Site.RegularPages "Section" "blog") }}
+
+  {{ if eq .Data.Plural "categories" }}
+    {{ $termsMap := dict }}
+    {{ range .Data.Terms }}
+      {{ $termsMap = merge $termsMap (dict .Page.Title .) }}
+    {{ end }}
+    {{ $groups := hugo.Data.category_groups.groups }}
+
+    <section class="home-head">
+      <h1>专题分类</h1>
+      <p>共 {{ len $groups }} 大板块 · {{ $totalPosts }} 篇深度笔记，按「大类 → 细分专题」分层组织。</p>
+    </section>
+
+    <div class="domain-nav" id="domainNav">
+      <button class="domain-pill on" data-domain="all" type="button">全部板块</button>
+      {{ range $groups }}
+        {{ $gCount := 0 }}
+        {{ range .items }}
+          {{ with index $termsMap .name }}{{ $gCount = add $gCount .Count }}{{ end }}
+        {{ end }}
+        <button class="domain-pill" data-domain="{{ .id }}" type="button">
+          {{ .name }}{{ if gt $gCount 0 }} ({{ $gCount }}){{ end }}
+        </button>
+      {{ end }}
+    </div>
+
+    {{ range $groups }}
+      {{ $activeItems := slice }}
+      {{ $plannedItems := slice }}
+      {{ $gCount := 0 }}
+      {{ range .items }}
+        {{ $term := index $termsMap .name }}
+        {{ if $term }}
+          {{ $gCount = add $gCount $term.Count }}
+          {{ $activeItems = $activeItems | append (dict "meta" . "term" $term) }}
+        {{ else }}
+          {{ $plannedItems = $plannedItems | append . }}
+        {{ end }}
+      {{ end }}
+
+      <section class="domain-section" data-domain="{{ .id }}">
+        <div class="domain-head">
+          <div class="domain-title">
+            <span class="domain-idx">{{ .index }}</span>
+            <h2>{{ .name }}</h2>
+            {{ if gt $gCount 0 }}<span class="term-count">{{ $gCount }} 篇</span>{{ end }}
+          </div>
+          <span class="domain-sub">{{ .subtitle }}</span>
+        </div>
+
+        {{ if gt (len $activeItems) 0 }}
+          <div class="cat-shelf">
+            {{ range $activeItems }}
+              {{ $meta := .meta }}
+              {{ $term := .term }}
+              {{ $pages := $term.Pages.ByDate.Reverse }}
+              {{ $first := index $pages 0 }}
+              {{ $cover := "" }}
+              {{ with $first }}{{ $cover = .Resources.GetMatch "cover.*" }}{{ end }}
+              {{ $termUrl := $term.Page.RelPermalink }}
+              {{ $termTitle := $term.Page.Title }}
+
+              <section class="cat-card">
+                <div class="cat-card-head">
+                  <div>
+                    <div class="cat-card-title">
+                      <a href="{{ $termUrl }}">{{ $termTitle }}</a>
+                      <span class="term-count">{{ $term.Count }} 篇</span>
+                    </div>
+                    <p class="cat-card-desc">{{ $meta.desc }}</p>
+                  </div>
+                  {{ with $cover }}
+                    <a class="cat-card-thumb" href="{{ $termUrl }}">
+                      <img src="{{ .RelPermalink }}" alt="{{ $termTitle }}" loading="lazy" />
+                    </a>
+                  {{ end }}
+                </div>
+
+                <ul class="cat-card-posts">
+                  {{ range first 3 $pages }}
+                    <li>
+                      <a href="{{ .RelPermalink }}">
+                        <span class="p-t">{{ .Title }}</span>
+                        <span class="p-d">{{ .Date.Format "01-02" }}</span>
+                      </a>
+                    </li>
+                  {{ end }}
+                </ul>
+
+                <div class="cat-card-foot">
+                  <span>最近更新：{{ with $first }}{{ .Date.Format "2006-01-02" }}{{ end }}</span>
+                  <a href="{{ $termUrl }}">浏览全部 {{ $term.Count }} 篇 →</a>
+                </div>
+              </section>
+            {{ end }}
+          </div>
+        {{ end }}
+
+        {{ if gt (len $plannedItems) 0 }}
+          <div class="planned-row">
+            {{ range $plannedItems }}
+              <div class="planned-chip" title="{{ .desc }}">
+                <strong>{{ .name }}</strong>
+                <span class="planned-badge">待更新</span>
+              </div>
+            {{ end }}
+          </div>
+        {{ end }}
+      </section>
+    {{ end }}
+
+    <script>
+      (function () {
+        const pills = document.querySelectorAll('#domainNav .domain-pill');
+        const sections = document.querySelectorAll('.domain-section');
+        pills.forEach(p => {
+          p.addEventListener('click', () => {
+            const target = p.getAttribute('data-domain');
+            pills.forEach(x => x.classList.toggle('on', x === p));
+            sections.forEach(s => {
+              s.style.display = (target === 'all' || s.getAttribute('data-domain') === target) ? '' : 'none';
+            });
+          });
+        });
+      })();
+    </script>
+
+  {{ else }}
+    {{/* Tags Page: Core frequent tags upfront + collapsible long-tail + instant search & preview */}}
+    {{ $hotCount := 0 }}
+    {{ range .Data.Terms.ByCount }}
+      {{ if ge .Count 2 }}{{ $hotCount = add $hotCount 1 }}{{ end }}
+    {{ end }}
+    {{ $tailCount := sub (len .Data.Terms) $hotCount }}
+
+    <section class="home-head">
+      <h1>标签索引</h1>
+      <p>默认展示 {{ $hotCount }} 个核心高频标签，也可搜索或展开全部 {{ len .Data.Terms }} 个标签。</p>
+    </section>
+
+    <div class="tag-toolbar">
+      <input class="tag-search" id="tagSearch" type="search" placeholder="搜索全部 {{ len .Data.Terms }} 个标签，如 MCP、MoE、开源..." autocomplete="off" />
+      <span class="rec-sub" id="tagStat">点击标签下方即时展示关联文章</span>
+    </div>
+
+    <div class="tag-cloud" id="tagCloud">
+      {{ range .Data.Terms.ByCount }}
+        {{ $isHot := ge .Count 2 }}
+        <button
+          class="tag-pill{{ if $isHot }} hot{{ else }} tail-hidden{{ end }}"
+          type="button"
+          data-tag="{{ .Page.Title }}"
+          data-url="{{ .Page.RelPermalink }}"
+          data-hot="{{ if $isHot }}1{{ else }}0{{ end }}"
+        >
+          <span>{{ .Page.Title }}</span>
+          <span class="cnt">{{ .Count }}</span>
+        </button>
+      {{ end }}
+      {{ if gt $tailCount 0 }}
+        <div class="tag-more-wrap" id="tagMoreWrap">
+          <span>已收起 {{ $tailCount }} 个单篇长尾标签（支持上方直接搜索）</span>
+          <button class="tag-more-btn" id="tagMoreBtn" type="button">展开全部 {{ len .Data.Terms }} 个标签 ▾</button>
+        </div>
+      {{ end }}
+    </div>
+
+    <div class="tag-preview" id="tagPreview" style="display:none;">
+      <div class="tag-preview-head">
+        <h3 id="tagPreviewTitle"></h3>
+        <a id="tagPreviewLink" href="#">打开独立标签页 →</a>
+      </div>
+      <div class="post-list" id="tagPreviewList"></div>
+    </div>
+
+    {{ $tagData := dict }}
+    {{ range .Data.Terms.ByCount }}
+      {{ $items := slice }}
+      {{ range .Pages.ByDate.Reverse }}
+        {{ $pcat := "" }}
+        {{ with .Params.categories }}{{ $pcat = index . 0 }}{{ end }}
+        {{ $items = $items | append (dict
+          "title" .Title
+          "url" .RelPermalink
+          "date" (.Date.Format "2006-01-02")
+          "desc" .Description
+          "cat" $pcat
+          "read" .ReadingTime
+        ) }}
+      {{ end }}
+      {{ $tagData = merge $tagData (dict .Page.Title $items) }}
+    {{ end }}
+    <script id="tagPostsData" type="application/json">{{ $tagData | jsonify | safeJS }}</script>
+
+    <script>
+      (function () {
+        const tagPosts = JSON.parse(document.getElementById('tagPostsData').textContent || '{}');
+        const search = document.getElementById('tagSearch');
+        const pills = Array.from(document.querySelectorAll('#tagCloud .tag-pill'));
+        const moreWrap = document.getElementById('tagMoreWrap');
+        const moreBtn = document.getElementById('tagMoreBtn');
+        const preview = document.getElementById('tagPreview');
+        const previewTitle = document.getElementById('tagPreviewTitle');
+        const previewLink = document.getElementById('tagPreviewLink');
+        const previewList = document.getElementById('tagPreviewList');
+        let activeTag = null;
+        let expanded = false;
+
+        function syncVisibility() {
+          const q = search.value.trim().toLowerCase();
+          pills.forEach(p => {
+            const name = p.getAttribute('data-tag').toLowerCase();
+            const isHot = p.getAttribute('data-hot') === '1';
+            if (q) {
+              p.classList.remove('tail-hidden');
+              p.style.display = name.includes(q) ? '' : 'none';
+            } else {
+              p.style.display = '';
+              p.classList.toggle('tail-hidden', !isHot && !expanded);
+            }
+          });
+          if (moreWrap) moreWrap.style.display = q ? 'none' : '';
+        }
+
+        if (moreBtn) {
+          moreBtn.addEventListener('click', () => {
+            expanded = !expanded;
+            moreBtn.textContent = expanded ? '收起长尾标签 ▴' : '展开全部 ' + pills.length + ' 个标签 ▾';
+            syncVisibility();
+          });
+        }
+
+        search.addEventListener('input', syncVisibility);
+
+        function renderTag(pill) {
+          const tag = pill.getAttribute('data-tag');
+          if (activeTag === tag) {
+            activeTag = null;
+            pills.forEach(p => p.classList.remove('active'));
+            preview.style.display = 'none';
+            return;
+          }
+          activeTag = tag;
+          pills.forEach(p => p.classList.toggle('active', p === pill));
+          const items = tagPosts[tag] || [];
+          previewTitle.textContent = tag + '（' + items.length + ' 篇）';
+          previewLink.href = pill.getAttribute('data-url');
+          previewList.innerHTML = items.map(it =>
+            '<a class="post-row" style="grid-template-columns: 96px minmax(0, 1fr) 88px;" href="' + it.url + '">' +
+              '<div class="row-date">' + it.date + '</div>' +
+              '<div class="row-main">' +
+                '<div class="row-top">' +
+                  (it.cat ? '<span class="row-cat">' + it.cat + '</span>' : '') +
+                  '<span class="row-title">' + it.title + '</span>' +
+                '</div>' +
+                '<div class="row-desc">' + (it.desc || '') + '</div>' +
+              '</div>' +
+              '<div class="row-side"><span class="row-meta">' + it.read + ' 分钟阅读</span></div>' +
+            '</a>'
+          ).join('');
+          preview.style.display = 'block';
+        }
+
+        pills.forEach(p => p.addEventListener('click', () => renderTag(p)));
+        if (pills.length > 0) renderTag(pills[0]);
+      })();
+    </script>
+  {{ end }}
+{{ end }}
