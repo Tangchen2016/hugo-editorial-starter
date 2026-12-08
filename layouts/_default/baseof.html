@@ -1083,6 +1083,9 @@
 
     /* Section Head + Sticky Category Tabs */
     .grid-head {
+      position: sticky;
+      top: 0;
+      z-index: 50;
       margin-top: 38px;
       margin-bottom: 8px;
       padding: 14px 0;
@@ -1093,6 +1096,17 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .grid-head.stuck {
+      margin-left: -16px;
+      margin-right: -16px;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
     }
 
     .grid-head h3 {
@@ -2585,6 +2599,13 @@
           }
         }, { passive: true });
         updateActive();
+      }
+
+      const gridHead = document.querySelector('.grid-head');
+      if (gridHead) {
+        const updateGridSticky = () => gridHead.classList.toggle('stuck', gridHead.getBoundingClientRect().top <= 1);
+        window.addEventListener('scroll', updateGridSticky, { passive: true });
+        updateGridSticky();
       }
 
       // Global Cmd+K / Ctrl+K Search
