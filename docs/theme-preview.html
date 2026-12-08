@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hugo Editorial Starter · 六套主题风格在线预览</title>
+  <title>Hugo Editorial Starter · 九套主题风格在线预览</title>
   <style>
     :root {
       --bg: #f6f4ee;
@@ -85,6 +85,45 @@
     [data-theme="dark"][data-style="nordic"] {
       --bg: #131822; --surface: #1a2130; --soft: #222b3d; --border: #2a354a; --border-strong: #415270;
       --ink: #e8eef7; --ink-2: #b2c0d6; --ink-3: #7f91ad; --accent: #60a5fa;
+    }
+
+    /* Sepia */
+    [data-style="sepia"] {
+      --bg: #f4ecd8; --surface: #fbf6e9; --soft: #e9dec4; --border: #d8c9a8; --border-strong: #b9a47c;
+      --ink: #2c2218; --ink-2: #594735; --ink-3: #8a755d; --accent: #9a3412; --accent-soft: rgba(154,52,18,0.1);
+      --sans: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --radius: 6px; --maxw: 1000px;
+    }
+    [data-theme="dark"][data-style="sepia"] {
+      --bg: #181410; --surface: #211b16; --soft: #2b231c; --border: #3a3026; --border-strong: #574839;
+      --ink: #efe3cf; --ink-2: #c5b49b; --ink-3: #8f7e67; --accent: #d97736;
+    }
+    [data-style="sepia"] .site-nav { border-bottom-style: double; border-bottom-width: 3px; }
+
+    /* Brutalist */
+    [data-style="brutalist"] {
+      --bg: #fffdf5; --surface: #ffffff; --soft: #fef08a; --border: #121212; --border-strong: #121212;
+      --ink: #121212; --ink-2: #2e2e2e; --ink-3: #595959; --accent: #ff5500; --accent-soft: rgba(255,85,0,0.14);
+      --serif: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
+      --radius: 4px; --maxw: 1000px;
+    }
+    [data-theme="dark"][data-style="brutalist"] {
+      --bg: #121212; --surface: #1a1a1a; --soft: #292929; --border: #f5f5f5; --border-strong: #f5f5f5;
+      --ink: #fafafa; --ink-2: #d4d4d4; --ink-3: #a3a3a3; --accent: #ff6b2b;
+    }
+    [data-style="brutalist"] .featured,
+    [data-style="brutalist"] .card { border-width: 2px; box-shadow: 4px 4px 0 var(--border); }
+    [data-style="brutalist"] .site-nav { border-bottom-width: 2px; }
+
+    /* Forest */
+    [data-style="forest"] {
+      --bg: #f3f5f1; --surface: #fbfcf9; --soft: #e5ebe2; --border: #d5dfd1; --border-strong: #aebfa8;
+      --ink: #18231c; --ink-2: #425448; --ink-3: #6e8074; --accent: #2d6a4f; --accent-soft: rgba(45,106,79,0.1);
+      --radius: 14px; --maxw: 1020px;
+    }
+    [data-theme="dark"][data-style="forest"] {
+      --bg: #0f1612; --surface: #151f19; --soft: #1d2b23; --border: #283b30; --border-strong: #3d5949;
+      --ink: #e8f0ea; --ink-2: #b4c7ba; --ink-3: #7d9685; --accent: #52b788;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -204,6 +243,9 @@
     <button class="sw-btn" data-s="terminal">4 · Terminal 极客终端</button>
     <button class="sw-btn" data-s="magazine">5 · Magazine 瑞士刊物</button>
     <button class="sw-btn" data-s="nordic">6 · Nordic 北欧冷调</button>
+    <button class="sw-btn" data-s="sepia">7 · Sepia 古典书卷</button>
+    <button class="sw-btn" data-s="brutalist">8 · Brutalist 新粗野</button>
+    <button class="sw-btn" data-s="forest">9 · Forest 京都松烟</button>
     <span class="sw-sep"></span>
     <button class="sw-btn sw-mode" id="modeBtn">切换深色</button>
   </div>
@@ -225,7 +267,7 @@
   <main class="wrap">
     <section class="hero-head">
       <h1>技术写作与系统思考</h1>
-      <p>Hugo Editorial Starter 内置 6 套差异化风格 × 深浅色自由组合，零外部主题依赖、开箱即用。</p>
+      <p>Hugo Editorial Starter 内置 9 套差异化风格 × 深浅色自由组合（18 种体验），零外部主题依赖、开箱即用。</p>
     </section>
 
     <section class="featured">

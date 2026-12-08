@@ -8,7 +8,7 @@
       var t = localStorage.getItem('blog-theme');
       var s = localStorage.getItem('blog-style');
       if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-      if (s === 'editorial' || s === 'engineering' || s === 'minimal' || s === 'terminal' || s === 'magazine' || s === 'nordic') document.documentElement.setAttribute('data-style', s);
+      if (['editorial','engineering','minimal','terminal','magazine','nordic','sepia','brutalist','forest'].indexOf(s) !== -1) document.documentElement.setAttribute('data-style', s);
     })();
   </script>
   <title>{{ if .IsHome }}{{ .Site.Params.brand | default .Site.Title }}{{ with .Site.Params.tagline }} · {{ . }}{{ end }}{{ else }}{{ .Title }} · {{ .Site.Params.brand | default .Site.Title }}{{ end }}</title>
@@ -268,6 +268,120 @@
     [data-style="nordic"] .card,
     [data-style="nordic"] .style-card { border-radius: 16px; }
     [data-style="nordic"] .brand { font-family: var(--sans); font-size: 19px; letter-spacing: -0.02em; }
+
+    /* =====================================================================
+       Style Preset 7: Sepia (古典羊皮纸 / 图书馆书卷风)
+       ===================================================================== */
+    [data-style="sepia"] {
+      --bg: #f4ecd8;
+      --surface: #fbf6e9;
+      --soft: #e9dec4;
+      --border: #d8c9a8;
+      --border-strong: #b9a47c;
+      --ink: #2c2218;
+      --ink-2: #594735;
+      --ink-3: #8a755d;
+      --accent: #9a3412;
+      --accent-soft: rgba(154, 52, 18, 0.1);
+      --sans: "Songti SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+    }
+
+    [data-theme="dark"][data-style="sepia"] {
+      --bg: #181410;
+      --surface: #211b16;
+      --soft: #2b231c;
+      --border: #3a3026;
+      --border-strong: #574839;
+      --ink: #efe3cf;
+      --ink-2: #c5b49b;
+      --ink-3: #8f7e67;
+      --accent: #d97736;
+      --accent-soft: rgba(217, 119, 54, 0.15);
+    }
+
+    [data-style="sepia"] .featured,
+    [data-style="sepia"] .card,
+    [data-style="sepia"] .style-card { border-radius: 6px; }
+    [data-style="sepia"] .site-nav { border-bottom-style: double; border-bottom-width: 3px; }
+
+    /* =====================================================================
+       Style Preset 8: Brutalist (新粗野主义 / Neo-Brutalism 风)
+       ===================================================================== */
+    [data-style="brutalist"] {
+      --bg: #fffdf5;
+      --surface: #ffffff;
+      --soft: #fef08a;
+      --border: #121212;
+      --border-strong: #121212;
+      --ink: #121212;
+      --ink-2: #2e2e2e;
+      --ink-3: #595959;
+      --accent: #ff5500;
+      --accent-soft: rgba(255, 85, 0, 0.14);
+      --serif: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
+    }
+
+    [data-theme="dark"][data-style="brutalist"] {
+      --bg: #121212;
+      --surface: #1a1a1a;
+      --soft: #292929;
+      --border: #f5f5f5;
+      --border-strong: #f5f5f5;
+      --ink: #fafafa;
+      --ink-2: #d4d4d4;
+      --ink-3: #a3a3a3;
+      --accent: #ff6b2b;
+      --accent-soft: rgba(255, 107, 43, 0.18);
+    }
+
+    [data-style="brutalist"] .featured,
+    [data-style="brutalist"] .card,
+    [data-style="brutalist"] .style-card {
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 4px 4px 0 var(--border);
+    }
+    [data-style="brutalist"] .featured:hover,
+    [data-style="brutalist"] .card:hover,
+    [data-style="brutalist"] .style-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--accent);
+    }
+    [data-style="brutalist"] .site-nav { border-bottom: 2px solid var(--border); }
+    [data-style="brutalist"] .cat-tab { border: 1.5px solid var(--border); border-radius: 4px; font-weight: 600; }
+
+    /* =====================================================================
+       Style Preset 9: Forest (京都松烟 / 日式极简森系风)
+       ===================================================================== */
+    [data-style="forest"] {
+      --bg: #f3f5f1;
+      --surface: #fbfcf9;
+      --soft: #e5ebe2;
+      --border: #d5dfd1;
+      --border-strong: #aebfa8;
+      --ink: #18231c;
+      --ink-2: #425448;
+      --ink-3: #6e8074;
+      --accent: #2d6a4f;
+      --accent-soft: rgba(45, 106, 79, 0.1);
+    }
+
+    [data-theme="dark"][data-style="forest"] {
+      --bg: #0f1612;
+      --surface: #151f19;
+      --soft: #1d2b23;
+      --border: #283b30;
+      --border-strong: #3d5949;
+      --ink: #e8f0ea;
+      --ink-2: #b4c7ba;
+      --ink-3: #7d9685;
+      --accent: #52b788;
+      --accent-soft: rgba(82, 183, 136, 0.15);
+    }
+
+    [data-style="forest"] .featured,
+    [data-style="forest"] .card,
+    [data-style="forest"] .style-card { border-radius: 14px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: clip; }
@@ -2024,7 +2138,7 @@
       });
 
       window.setBlogStyle = function (styleName) {
-        if (!['editorial', 'engineering', 'minimal', 'terminal', 'magazine', 'nordic'].includes(styleName)) return;
+        if (!['editorial', 'engineering', 'minimal', 'terminal', 'magazine', 'nordic', 'sepia', 'brutalist', 'forest'].includes(styleName)) return;
         html.setAttribute('data-style', styleName);
         localStorage.setItem('blog-style', styleName);
         window.dispatchEvent(new CustomEvent('blog-style-change', { detail: styleName }));

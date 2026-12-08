@@ -59,6 +59,36 @@
     .m-terminal { background: #0b0e0d; color: #e2f1ea; border-color: #23302b; }
     .m-magazine { background: #ffffff; color: #111111; border-color: #111111; border-radius: 0; }
     .m-nordic { background: #f2f5f9; color: #162032; border-color: #d8e2ee; }
+    .m-sepia { background: #f4ecd8; color: #2c2218; border-color: #d8c9a8; }
+    .m-brutalist { background: #fffdf5; color: #121212; border: 2px solid #121212; border-radius: 4px; box-shadow: 3px 3px 0 #121212; }
+    .m-forest { background: #f3f5f1; color: #18231c; border-color: #d5dfd1; }
+    .copy-prompt-btn {
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-prompt-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .prompt-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+      max-height: 280px;
+      overflow-y: auto;
+    }
     .m-bar { display: flex; justify-content: space-between; align-items: center; }
     .m-dot-row { display: flex; gap: 5px; align-items: center; }
     .m-sw { width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); }
@@ -152,8 +182,8 @@
   </style>
 
   <section class="themes-head">
-    <h1>内置六套博客风格</h1>
-    <p>点击下方任意卡片即可实时切换整站视觉（自动记忆在浏览器中，并与右上角「深色 / 浅色」自由组合为 12 种体验）。选定后可点回首页或文章页查看完整效果。</p>
+    <h1>内置九套博客风格</h1>
+    <p>点击下方任意卡片即可实时切换整站视觉（自动记忆在浏览器中，并与右上角「深色 / 浅色」自由组合为 18 种体验）。也可以直接复制页面底部的 AI 提示词，让大模型为你生成独一无二的自定义风格。</p>
   </section>
 
   <div class="style-grid" id="styleGrid">
@@ -322,14 +352,119 @@
         <button class="style-btn" type="button" data-pick="nordic">切换为北欧冷调风</button>
       </div>
     </article>
+
+    <article class="style-card" data-preset="sepia">
+      <div class="style-mockup m-sepia">
+        <div class="m-bar">
+          <div class="m-dot-row">
+            <span class="m-sw" style="background:#f4ecd8"></span>
+            <span class="m-sw" style="background:#2c2218"></span>
+            <span class="m-sw" style="background:#9a3412"></span>
+          </div>
+          <span class="m-pill" style="background:#e9dec4;color:#594735">Book · Serif</span>
+        </div>
+        <div class="m-lines">
+          <div class="m-h" style="background:#2c2218;width:74%"></div>
+          <div class="m-p" style="background:#594735"></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-box" style="background:#fbf6e9;border-color:#d8c9a8"></div>
+          <div class="m-box" style="background:#fbf6e9;border-color:#9a3412"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Sepia · 古典书卷风 <span class="style-tag">Library</span></h2>
+        <p>复古羊皮纸底、赭褐墨色、全站古典衬线排版与双线书眉，适合深度长文、历史人文与沉浸式阅读。</p>
+      </div>
+      <div class="style-actions">
+        <button class="style-btn" type="button" data-pick="sepia">切换为古典书卷风</button>
+      </div>
+    </article>
+
+    <article class="style-card" data-preset="brutalist">
+      <div class="style-mockup m-brutalist">
+        <div class="m-bar">
+          <div class="m-dot-row">
+            <span class="m-sw" style="background:#fffdf5"></span>
+            <span class="m-sw" style="background:#121212"></span>
+            <span class="m-sw" style="background:#ff5500"></span>
+          </div>
+          <span class="m-pill" style="background:#fef08a;color:#121212;font-weight:700">Neo · 2px</span>
+        </div>
+        <div class="m-lines">
+          <div class="m-h" style="background:#121212;width:66%;border-radius:0"></div>
+          <div class="m-p" style="background:#2e2e2e;border-radius:0"></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-box" style="border:2px solid #121212;border-radius:2px;box-shadow:2px 2px 0 #121212"></div>
+          <div class="m-box" style="border:2px solid #121212;border-radius:2px;box-shadow:2px 2px 0 #ff5500"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Brutalist · 新粗野主义 <span class="style-tag">Bold</span></h2>
+        <p>2px 实体硬黑边框、硬偏移投影与高饱和电光橙强调色，独立设计工作室与个性开发者专属张力。</p>
+      </div>
+      <div class="style-actions">
+        <button class="style-btn" type="button" data-pick="brutalist">切换为新粗野主义</button>
+      </div>
+    </article>
+
+    <article class="style-card" data-preset="forest">
+      <div class="style-mockup m-forest">
+        <div class="m-bar">
+          <div class="m-dot-row">
+            <span class="m-sw" style="background:#f3f5f1"></span>
+            <span class="m-sw" style="background:#18231c"></span>
+            <span class="m-sw" style="background:#2d6a4f"></span>
+          </div>
+          <span class="m-pill" style="background:#e5ebe2;color:#2d6a4f">Zen · 14px</span>
+        </div>
+        <div class="m-lines">
+          <div class="m-h" style="background:#18231c;width:70%"></div>
+          <div class="m-p" style="background:#425448"></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-box" style="background:#fbfcf9;border-color:#d5dfd1"></div>
+          <div class="m-box" style="background:#fbfcf9;border-color:#2d6a4f"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Forest · 京都松烟风 <span class="style-tag">MUJI</span></h2>
+        <p>淡宣纸绿灰底、深夜松林暗色与松烟墨绿点缀，自然克制、静谧温和，像一本日式独立生活技术志。</p>
+      </div>
+      <div class="style-actions">
+        <button class="style-btn" type="button" data-pick="forest">切换为京都松烟风</button>
+      </div>
+    </article>
   </div>
 
   <section class="style-config-box">
     <h3>设为站点默认风格</h3>
     <p>在 <code>config/_default/hugo.toml</code> 中修改一行 <code>style</code> 参数，即可将任意一套风格设为整站默认值：</p>
     <pre>[params]
-  style = "editorial"   # 可选: "editorial" | "engineering" | "minimal" | "terminal" | "magazine" | "nordic"</pre>
+  style = "editorial"   # editorial | engineering | minimal | terminal | magazine | nordic | sepia | brutalist | forest</pre>
     <a class="style-foot-link" href="/">切换完成后回首页查看完整效果 →</a>
+  </section>
+
+  <section class="style-config-box">
+    <div class="prompt-head">
+      <h3 style="margin:0">用 AI 生成你的自定义主题风格</h3>
+      <button class="copy-prompt-btn" id="copyPromptBtn" type="button">复制提示词</button>
+    </div>
+    <p>复制下方提示词发给任意 AI 编程助手（或直接使用仓库自带的 <code>.agents/skills/editorial-theme-designer/SKILL.md</code>），只需把最后一行替换成你想要的风格描述，即可直接生成完整的浅色 + 深色主题代码：</p>
+    <pre class="prompt-pre" id="aiThemePrompt">请为 Hugo Editorial Starter 博客模板设计一套全新的自定义主题风格。
+
+【架构约束】
+1. 样式通过 html[data-style="&lt;slug&gt;"] 和 [data-theme="dark"][data-style="&lt;slug&gt;"] 注入到 layouts/_default/baseof.html 中；
+2. 必须完整定义以下 CSS 变量（同时提供浅色与深色两套，保证正文与背景对比度 >= 7:1）：
+   --bg, --surface, --soft, --border, --border-strong, --ink, --ink-2, --ink-3, --accent, --accent-soft
+   按风格需要可覆写 --serif / --sans 以及 .featured / .card / .site-nav / .post-row 的圆角、边框、阴影或容器宽度；
+3. 同步更新 baseof.html 中两处风格白名单（head 防闪烁脚本与 window.setBlogStyle），并在 layouts/_default/themes.html 中追加对应的预览卡片与 labels；
+4. 禁止引入外部重型 CSS 框架，保持零外部依赖与移动端响应式兼容。
+
+【我想要的主题风格】
+风格名称：&lt;例如：蓝晒氰版 Cyanotype / 赛博暗紫 Cyber / 樱花和纸 Sakura&gt;
+视觉气质：&lt;例如：深蓝工程蓝图质感，浅色像微蓝硫酸纸，深色像经典氰版晒图，克制高对比&gt;</pre>
   </section>
 
   <script>
@@ -340,8 +475,24 @@
         minimal: '切换为工程师主页风',
         terminal: '切换为极客终端风',
         magazine: '切换为瑞士刊物风',
-        nordic: '切换为北欧冷调风'
+        nordic: '切换为北欧冷调风',
+        sepia: '切换为古典书卷风',
+        brutalist: '切换为新粗野主义',
+        forest: '切换为京都松烟风'
       };
+      const copyBtn = document.getElementById('copyPromptBtn');
+      const promptEl = document.getElementById('aiThemePrompt');
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(promptEl.textContent);
+            copyBtn.textContent = '已复制到剪贴板 ✓';
+            setTimeout(() => { copyBtn.textContent = '复制提示词'; }, 2000);
+          } catch {
+            copyBtn.textContent = '请手动选中复制';
+          }
+        });
+      }
       function syncCards() {
         const cur = document.documentElement.getAttribute('data-style') || 'editorial';
         document.querySelectorAll('.style-card').forEach(card => {
