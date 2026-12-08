@@ -1,8 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-style="{{ .Site.Params.style | default "editorial" }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('blog-theme');
+      var s = localStorage.getItem('blog-style');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      if (s === 'editorial' || s === 'engineering' || s === 'minimal') document.documentElement.setAttribute('data-style', s);
+    })();
+  </script>
   <title>{{ if .IsHome }}{{ .Site.Params.brand | default .Site.Title }}{{ with .Site.Params.tagline }} · {{ . }}{{ end }}{{ else }}{{ .Title }} · {{ .Site.Params.brand | default .Site.Title }}{{ end }}</title>
   <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description | default "极简暖纸技术博客模板。" }}{{ end }}" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -46,6 +54,103 @@
       --code-bg: #0c0c0a;
       --code-ink: #f3efe6;
     }
+
+    /* =====================================================================
+       Style Preset 2: Engineering (Vercel / Linear 极简工程风)
+       ===================================================================== */
+    [data-style="engineering"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --soft: #f4f4f5;
+      --border: #eaeaea;
+      --border-strong: #d4d4d8;
+      --ink: #0a0a0a;
+      --ink-2: #52525b;
+      --ink-3: #71717a;
+      --accent: #0066ff;
+      --accent-soft: rgba(0, 102, 255, 0.08);
+      --serif: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    [data-theme="dark"][data-style="engineering"] {
+      --bg: #0a0a0a;
+      --surface: #111113;
+      --soft: #18181b;
+      --border: #232327;
+      --border-strong: #3f3f46;
+      --ink: #fafafa;
+      --ink-2: #a1a1aa;
+      --ink-3: #71717a;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+    }
+
+    [data-style="engineering"] .site-nav,
+    [data-style="engineering"] .wrap,
+    [data-style="engineering"] .site-footer { max-width: 980px; }
+    [data-style="engineering"] .brand { font-family: var(--sans); font-size: 18px; letter-spacing: -0.03em; }
+    [data-style="engineering"] .home-head h1,
+    [data-style="engineering"] .article-head h1 { letter-spacing: -0.035em; font-weight: 800; }
+    [data-style="engineering"] .featured,
+    [data-style="engineering"] .card,
+    [data-style="engineering"] .style-card { border-radius: 10px; }
+    [data-style="engineering"] .cat-tab { border-radius: 6px; }
+    [data-style="engineering"] .post-row { border-radius: 8px; }
+    [data-style="engineering"] .post-row:hover { background: var(--soft); }
+
+    /* =====================================================================
+       Style Preset 3: Minimal (antfu / Paco 工程师主页风)
+       ===================================================================== */
+    [data-style="minimal"] {
+      --bg: #fcfcfb;
+      --surface: #ffffff;
+      --soft: #f2f2ef;
+      --border: #ecece8;
+      --border-strong: #d1d1d6;
+      --ink: #1c1c1e;
+      --ink-2: #48484a;
+      --ink-3: #8e8e93;
+      --accent: #1c1c1e;
+      --accent-soft: rgba(28, 28, 30, 0.06);
+      --serif: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    [data-theme="dark"][data-style="minimal"] {
+      --bg: #111112;
+      --surface: #18181a;
+      --soft: #222225;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --ink: #f4f4f5;
+      --ink-2: #a1a1aa;
+      --ink-3: #71717a;
+      --accent: #e4e4e7;
+      --accent-soft: rgba(228, 228, 231, 0.1);
+    }
+
+    [data-style="minimal"] .site-nav,
+    [data-style="minimal"] .wrap,
+    [data-style="minimal"] .site-footer { max-width: 760px; }
+    [data-style="minimal"] .brand { font-family: var(--sans); font-size: 16px; font-weight: 650; }
+    [data-style="minimal"] .brand-mark { width: 20px; height: 20px; }
+    [data-style="minimal"] .home-head { padding: 36px 0 24px; }
+    [data-style="minimal"] .home-head h1 { font-size: 28px; letter-spacing: -0.02em; }
+    [data-style="minimal"] .featured,
+    [data-style="minimal"] .rec-head,
+    [data-style="minimal"] .highlight-grid,
+    [data-style="minimal"] .row-thumb,
+    [data-style="minimal"] .row-desc { display: none; }
+    [data-style="minimal"] .post-row {
+      padding: 12px 0;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      align-items: baseline;
+    }
+    [data-style="minimal"] .post-row:hover { background: transparent; border-color: var(--border-strong); }
+    [data-style="minimal"] .row-title { font-size: 15.5px; font-weight: 500; }
+    [data-style="minimal"] .row-pills { margin-top: 4px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: clip; }
@@ -1732,6 +1837,7 @@
     <nav class="nav-right">
       <a href="/blog/" {{ if eq .Section "blog" }}class="active"{{ end }}>文章</a>
       <a href="/categories/" {{ if eq .Data.Plural "categories" }}class="active"{{ end }}>分类</a>
+      <a href="/themes/" {{ if eq .RelPermalink "/themes/" }}class="active"{{ end }}>风格</a>
       <a href="/about/" {{ if eq .RelPermalink "/about/" }}class="active"{{ end }}>关于</a>
       <button class="nav-search-btn" id="openSearchBtn" type="button" aria-label="全局搜索" title="全局搜索 (⌘K)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1799,6 +1905,13 @@
         localStorage.setItem('blog-theme', next);
         btn.textContent = next === 'dark' ? '浅色' : '深色';
       });
+
+      window.setBlogStyle = function (styleName) {
+        if (!['editorial', 'engineering', 'minimal'].includes(styleName)) return;
+        html.setAttribute('data-style', styleName);
+        localStorage.setItem('blog-style', styleName);
+        window.dispatchEvent(new CustomEvent('blog-style-change', { detail: styleName }));
+      };
 
       document.querySelectorAll('.prose table').forEach(tbl => {
         if (tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;

@@ -8,7 +8,11 @@
 
 ## 核心特性
 
-- **暖纸纸媒视觉体系**：暖米纸底（`#F6F4EE`）× 炭墨正文（`#1A1917`）× 朱砂点缀（`#C85A32`），内置深浅色主题切换与系统偏好记忆。
+- **内置三套风格 + 在线切换 Tab（`/themes/`）**：
+  - `Editorial`（默认）：Anthropic Research 暖纸纸媒风（`#F6F4EE` × `#1A1917` × `#C85A32`）
+  - `Engineering`：Vercel / Linear 极简工程风（纯白/极黑 × 1px 精密网格 × `#0066FF`）
+  - `Minimal`：antfu / Paco 工程师主页风（760px 单栏纯文字流，极简留白）
+  - 均支持与右上角深浅色切换正交组合（共 6 种全站视觉体验），并可在 `hugo.toml` 一行锁定默认风格。
 - **零外部主题依赖**：全站样式、交互与模板仅由 `layouts/` 下 6 个原生 Hugo 模板构成，无需 Node.js、Tailwind 或 Git Submodule。
 - **首页三层信息架构**：最新文章 Hero 卡片 + 跨主题「精选推荐」网格 + 吸顶毛玻璃分类筛选列表。
 - **两级专题分类体系**：通过 `data/category_groups.yaml` 将文章 `categories` 自由归组到宏观知识板块。
