@@ -710,48 +710,16 @@
       -webkit-mask-image: none;
       mask-image: none;
     }
-    body.has-full-cover .grid-head {
-      padding: 14px 20px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--surface) 86%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
-      margin-bottom: 12px;
-    }
-    body.has-full-cover .post-list {
-      background: color-mix(in srgb, var(--surface) 86%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px 20px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
-    }
-    body.has-full-cover .post-row {
-      margin: 0 -8px;
-      padding: 16px 12px;
-    }
-    body.has-full-cover .post-row:last-child { border-bottom: none; }
-    body.has-full-cover .featured,
-    body.has-full-cover .card {
-      background: color-mix(in srgb, var(--surface) 90%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    body.has-full-cover .cat-tab {
-      background: color-mix(in srgb, var(--surface) 82%, transparent);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    body.has-full-cover .cat-tab.on {
-      background: var(--ink);
-    }
-    @media (max-width: 640px) {
-      body.has-full-cover .grid-head { padding: 12px 14px; border-radius: 12px; }
-      body.has-full-cover .post-list { padding: 4px 12px; border-radius: 12px; }
-      body.has-full-cover .post-row { margin: 0 -6px; padding: 14px 10px; }
+    .hero-cover-backdrop.is-full::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bg) 16%, transparent) 0%,
+        color-mix(in srgb, var(--bg) 62%, transparent) 46%,
+        color-mix(in srgb, var(--bg) 82%, transparent) 100%
+      );
     }
     .hero-cover-backdrop img {
       width: 100%;
