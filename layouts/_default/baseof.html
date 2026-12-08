@@ -710,6 +710,16 @@
       -webkit-mask-image: none;
       mask-image: none;
     }
+    body.has-full-cover .grid-head {
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
+      margin-bottom: 12px;
+    }
     body.has-full-cover .post-list {
       background: color-mix(in srgb, var(--surface) 86%, transparent);
       backdrop-filter: blur(14px);
@@ -739,6 +749,7 @@
       background: var(--ink);
     }
     @media (max-width: 640px) {
+      body.has-full-cover .grid-head { padding: 12px 14px; border-radius: 12px; }
       body.has-full-cover .post-list { padding: 4px 12px; border-radius: 12px; }
       body.has-full-cover .post-row { margin: 0 -6px; padding: 14px 10px; }
     }
