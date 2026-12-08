@@ -20,6 +20,7 @@
   - 移动端响应式表格横向滚动
   - 基于分类与标签的「延伸阅读」卡片推荐
 - **原生矢量品牌标**：内联 SVG Logo 与支持 `prefers-color-scheme: dark` 自适应的 `favicon.svg`。
+- **内置 AI 写作 Skill**：自带 [`.agents/skills/editorial-blog-write/SKILL.md`](.agents/skills/editorial-blog-write/SKILL.md)，封装了暖纸风格封面提示词规范、SVG 配色体系、Goldmark/KaTeX 避坑规则与本地构建质检脚本，Claude Code / Codex / Antigravity 开箱即用。
 
 ---
 
@@ -56,6 +57,8 @@ hugo --minify --cleanDestinationDir
 
 ```text
 .
+├── .agents/skills/
+│   └── editorial-blog-write/   # 内置 AI 写作、配图与质检 Skill
 ├── config/_default/
 │   ├── hugo.toml               # 站点基础信息与自定义参数
 │   └── markup.toml             # Goldmark 与 KaTeX 透传配置
