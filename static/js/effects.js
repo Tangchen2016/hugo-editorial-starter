@@ -78,7 +78,7 @@
       }
       return;
     }
-    const countMap = { constellation: 58, dust: 44, rain: 54, snow: 48, fireflies: 34, sakura: 28, bubbles: 30 };
+    const countMap = { constellation: 58, dust: 44, rain: 54, snow: 46, fireflies: 34, sakura: 30, bubbles: 30 };
     const n = countMap[mode] || 40;
     for (let i = 0; i < n; i++) {
       nodes.push({
@@ -86,18 +86,19 @@
         y: Math.random() * bgH,
         vx: mode === 'rain' ? -0.3 : (Math.random() - 0.5) * (mode === 'constellation' ? 0.36 : 0.45),
         vy: mode === 'rain' ? 2.6 + Math.random() * 2.2
-          : mode === 'snow' ? 0.55 + Math.random() * 0.85
+          : mode === 'snow' ? 0.5 + Math.random() * 0.9
           : mode === 'sakura' ? 0.65 + Math.random() * 0.85
           : mode === 'bubbles' ? -(0.45 + Math.random() * 0.75)
           : (Math.random() - 0.5) * 0.34,
         r: mode === 'rain' ? 10 + Math.random() * 14
+          : mode === 'snow' ? 4.5 + Math.random() * 6.5
           : mode === 'bubbles' ? 3.5 + Math.random() * 6.5
-          : mode === 'sakura' ? 4 + Math.random() * 4
+          : mode === 'sakura' ? 5.5 + Math.random() * 4.5
           : 1.3 + Math.random() * 1.5,
-        a: 0.16 + Math.random() * 0.18,
+        a: mode === 'snow' ? 0.35 + Math.random() * 0.35 : 0.16 + Math.random() * 0.18,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.04
+        vrot: (Math.random() - 0.5) * (mode === 'snow' ? 0.025 : 0.04)
       });
     }
   }
@@ -173,22 +174,53 @@
         continue;
       }
       if (pm === 'snow') {
-        n.x += Math.sin(tick * 0.015 + n.phase) * 0.45;
+        const isDark = html.getAttribute('data-theme') === 'dark' || html.getAttribute('data-style') === 'cyber-hud';
+        n.x += Math.sin(tick * 0.016 + n.phase) * 0.65;
         n.y += n.vy;
-        if (n.y > bgH + 10) { n.y = -8; n.x = Math.random() * w; }
-        bgCtx.beginPath(); bgCtx.arc(n.x, n.y, n.r * 1.1, 0, Math.PI * 2);
-        bgCtx.fillStyle = soft; bgCtx.globalAlpha = n.a * 1.15; bgCtx.fill();
+        n.rot += n.vrot;
+        if (n.y > bgH + 16) { n.y = -12; n.x = Math.random() * w; }
+        bgCtx.save();
+        bgCtx.translate(n.x, n.y);
+        bgCtx.rotate(n.rot);
+        bgCtx.strokeStyle = isDark ? (i % 3 === 0 ? '#bae6fd' : '#ffffff') : (i % 3 === 0 ? '#60a5fa' : '#94a3b8');
+        bgCtx.globalAlpha = n.a;
+        bgCtx.lineWidth = n.r > 7.5 ? 1.15 : 0.9;
+        bgCtx.lineCap = 'round';
+        // Draw crisp 6-branch crystalline snowflake with side barbs
+        for (let b = 0; b < 6; b++) {
+          bgCtx.rotate(Math.PI / 3);
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, 0);
+          bgCtx.lineTo(0, -n.r);
+          if (n.r > 6) {
+            const m = -n.r * 0.58;
+            const barb = n.r * 0.28;
+            bgCtx.moveTo(0, m);
+            bgCtx.lineTo(-barb, m - barb * 0.7);
+            bgCtx.moveTo(0, m);
+            bgCtx.lineTo(barb, m - barb * 0.7);
+          }
+          bgCtx.stroke();
+        }
+        bgCtx.restore();
         continue;
       }
       if (pm === 'sakura') {
-        n.x += Math.sin(tick * 0.018 + n.phase) * 0.7 + 0.25;
+        n.x += Math.sin(tick * 0.018 + n.phase) * 0.75 + 0.28;
         n.y += n.vy; n.rot += n.vrot;
-        if (n.y > bgH + 14) { n.y = -10; n.x = Math.random() * w; }
-        if (n.x > w + 14) n.x = -10;
+        if (n.y > bgH + 16) { n.y = -12; n.x = Math.random() * w; }
+        if (n.x > w + 16) n.x = -12;
         bgCtx.save(); bgCtx.translate(n.x, n.y); bgCtx.rotate(n.rot);
-        bgCtx.beginPath(); bgCtx.ellipse(0, 0, n.r, n.r * 0.55, 0, 0, Math.PI * 2);
+        const s = n.r;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, s * 0.8);
+        bgCtx.bezierCurveTo(-s * 0.9, s * 0.2, -s * 0.7, -s * 0.8, -s * 0.15, -s * 0.9);
+        bgCtx.lineTo(0, -s * 0.55);
+        bgCtx.lineTo(s * 0.15, -s * 0.9);
+        bgCtx.bezierCurveTo(s * 0.7, -s * 0.8, s * 0.9, s * 0.2, 0, s * 0.8);
+        bgCtx.closePath();
         bgCtx.fillStyle = (i % 3 === 0) ? '#f472b6' : '#f9a8d4';
-        bgCtx.globalAlpha = n.a * 1.5; bgCtx.fill();
+        bgCtx.globalAlpha = n.a * 1.9; bgCtx.fill();
         bgCtx.restore();
         continue;
       }
