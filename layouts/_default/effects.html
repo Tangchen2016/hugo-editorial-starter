@@ -1,0 +1,228 @@
+{{ define "main" }}
+  <style>
+    .fx-head {
+      padding: 40px 0 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .fx-head h1 {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .fx-head p { font-size: 14.5px; color: var(--ink-2); max-width: 58ch; }
+    .fx-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fx-action-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .fx-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .fx-action-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+    .fx-sec { margin-top: 34px; }
+    .fx-sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .fx-sec-head h2 { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+    .fx-sec-head span { font-size: 12.5px; color: var(--ink-3); font-family: var(--mono); }
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 12px;
+    }
+    .fx-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .fx-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .fx-card.on {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .fx-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .fx-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--soft);
+      color: var(--ink-3);
+    }
+    .fx-card.on .fx-badge { background: var(--accent); color: var(--bg); }
+    .fx-card-desc { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+    .fx-config {
+      margin-top: 38px;
+      padding: 22px 24px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .fx-config h3 { font-family: var(--serif); font-size: 16px; margin-bottom: 8px; }
+    .fx-config p { font-size: 13.5px; color: var(--ink-2); margin-bottom: 12px; }
+    .fx-config pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+    }
+  </style>
+
+  <section class="fx-head">
+    <div>
+      <h1>特效实验室（32 种内置动效）</h1>
+      <p>所有特效均为纯原生 Canvas / CSS 实现（零第三方库、自动响应系统减弱动态偏好）。四类特效完全解耦、支持自由组合并实时记忆到全站。</p>
+    </div>
+    <div class="fx-toolbar">
+      <button class="fx-action-btn primary" type="button" id="randFxBtn">🎲 随机组合一套</button>
+      <button class="fx-action-btn" type="button" id="resetFxBtn">关闭全部特效</button>
+    </div>
+  </section>
+
+  <!-- 1. Background Particles (10 + off) -->
+  <section class="fx-sec">
+    <div class="fx-sec-head">
+      <h2>一、背景环境粒子（顶部 Hero 随页滚动，不遮挡阅读）</h2>
+      <span>单选 · 10 种特效</span>
+    </div>
+    <div class="fx-grid">
+      <button class="fx-card" type="button" data-p="off"><div class="fx-card-top"><span>关闭粒子</span><span class="fx-badge">off</span></div><div class="fx-card-desc">停止背景画布渲染，零 CPU 占用。</div></button>
+      <button class="fx-card" type="button" data-p="constellation"><div class="fx-card-top"><span>星轨连线</span><span class="fx-badge">constellation</span></div><div class="fx-card-desc">柔灰节点与极细连线，鼠标轻拂拉出强调色连线。</div></button>
+      <button class="fx-card" type="button" data-p="dust"><div class="fx-card-top"><span>暖纸微尘</span><span class="fx-badge">dust</span></div><div class="fx-card-desc">极简慢漂浮微光颗粒，适合阅读型博客。</div></button>
+      <button class="fx-card" type="button" data-p="rain"><div class="fx-card-top"><span>极客微雨</span><span class="fx-badge">rain</span></div><div class="fx-card-desc">纤细斜落微光雨丝，清冷静谧氛围。</div></button>
+      <button class="fx-card" type="button" data-p="snow"><div class="fx-card-top"><span>静谧飘雪</span><span class="fx-badge">snow</span></div><div class="fx-card-desc">带正弦摇曳的柔和飘落雪点。</div></button>
+      <button class="fx-card" type="button" data-p="matrix"><div class="fx-card-top"><span>代码雨矩阵</span><span class="fx-badge">matrix</span></div><div class="fx-card-desc">淡色等宽 0/1/λ/∑ 极客字符瀑布。</div></button>
+      <button class="fx-card" type="button" data-p="fireflies"><div class="fx-card-top"><span>夏夜萤火</span><span class="fx-badge">fireflies</span></div><div class="fx-card-desc">呼吸明暗闪烁、缓缓游走的暖光萤火虫。</div></button>
+      <button class="fx-card" type="button" data-p="sakura"><div class="fx-card-top"><span>落樱花瓣</span><span class="fx-badge">sakura</span></div><div class="fx-card-desc">轻盈旋转飘落的柔粉椭圆花瓣。</div></button>
+      <button class="fx-card" type="button" data-p="bubbles"><div class="fx-card-top"><span>轻盈气泡</span><span class="fx-badge">bubbles</span></div><div class="fx-card-desc">从底部缓缓上浮的空心微光气泡。</div></button>
+      <button class="fx-card" type="button" data-p="waves"><div class="fx-card-top"><span>流动正弦波</span><span class="fx-badge">waves</span></div><div class="fx-card-desc">三层柔和流动的数学正弦波纹曲线。</div></button>
+      <button class="fx-card" type="button" data-p="aurora"><div class="fx-card-top"><span>漂移极光</span><span class="fx-badge">aurora</span></div><div class="fx-card-desc">顶部缓慢流动的柔和双色径向极光晕染。</div></button>
+    </div>
+  </section>
+
+  <!-- 2. Cursor Follow (8 + off) -->
+  <section class="fx-sec">
+    <div class="fx-sec-head">
+      <h2>二、鼠标跟随动效（独立开关，全屏丝滑响应）</h2>
+      <span>单选 · 8 种特效</span>
+    </div>
+    <div class="fx-grid">
+      <button class="fx-card" type="button" data-c="off"><div class="fx-card-top"><span>关闭跟随</span><span class="fx-badge">off</span></div><div class="fx-card-desc">保持纯原生鼠标指针。</div></button>
+      <button class="fx-card" type="button" data-c="glow"><div class="fx-card-top"><span>柔和光晕</span><span class="fx-badge">glow</span></div><div class="fx-card-desc">惯性聚光灯柔和跟随，暗色模式下质感极佳。</div></button>
+      <button class="fx-card" type="button" data-c="trail"><div class="fx-card-top"><span>流光尾迹</span><span class="fx-badge">trail</span></div><div class="fx-card-desc">移动时拖出渐隐的强调色微光圆点。</div></button>
+      <button class="fx-card" type="button" data-c="ribbon"><div class="fx-card-top"><span>丝带轨迹</span><span class="fx-badge">ribbon</span></div><div class="fx-card-desc">平滑连续的强调色流光细丝带。</div></button>
+      <button class="fx-card" type="button" data-c="ring"><div class="fx-card-top"><span>磁吸光环</span><span class="fx-badge">ring</span></div><div class="fx-card-desc">惯性空心圆环，悬停链接/按钮时自动放大。</div></button>
+      <button class="fx-card" type="button" data-c="crosshair"><div class="fx-card-top"><span>极客准星</span><span class="fx-badge">crosshair</span></div><div class="fx-card-desc">精密十字辅助线 + 实时 X,Y 像素坐标读数。</div></button>
+      <button class="fx-card" type="button" data-c="sparkle"><div class="fx-card-top"><span>星尘洒落</span><span class="fx-badge">sparkle</span></div><div class="fx-card-desc">划过屏幕时洒出微小的十字闪烁星芒。</div></button>
+      <button class="fx-card" type="button" data-c="orbit"><div class="fx-card-top"><span>卫星轨道</span><span class="fx-badge">orbit</span></div><div class="fx-card-desc">三颗微型粒子卫星绕着鼠标持续公转。</div></button>
+      <button class="fx-card" type="button" data-c="spotlight"><div class="fx-card-top"><span>双圈雷达</span><span class="fx-badge">spotlight</span></div><div class="fx-card-desc">同心双层细线光环惯性跟随。</div></button>
+    </div>
+  </section>
+
+  <!-- 3. Click FX (6 + off) -->
+  <section class="fx-sec">
+    <div class="fx-sec-head">
+      <h2>三、点击反馈交互（在页面任意空白处点击试玩）</h2>
+      <span>单选 · 6 种特效</span>
+    </div>
+    <div class="fx-grid">
+      <button class="fx-card" type="button" data-k="off"><div class="fx-card-top"><span>关闭点击特效</span><span class="fx-badge">off</span></div><div class="fx-card-desc">标准点击行为，无额外反馈。</div></button>
+      <button class="fx-card" type="button" data-k="burst"><div class="fx-card-top"><span>微光散射</span><span class="fx-badge">burst</span></div><div class="fx-card-desc">12 颗强调色与柔灰微尘向四周轻盈绽放。</div></button>
+      <button class="fx-card" type="button" data-k="ripple"><div class="fx-card-top"><span>水波涟漪</span><span class="fx-badge">ripple</span></div><div class="fx-card-desc">双层柔和扩散的水面涟漪圆环。</div></button>
+      <button class="fx-card" type="button" data-k="firework"><div class="fx-card-top"><span>重力烟花</span><span class="fx-badge">firework</span></div><div class="fx-card-desc">带物理重力下坠轨迹的彩色微型礼花。</div></button>
+      <button class="fx-card" type="button" data-k="confetti"><div class="fx-card-top"><span>纸屑礼炮</span><span class="fx-badge">confetti</span></div><div class="fx-card-desc">向上喷射并旋转飘落的彩色纸屑。</div></button>
+      <button class="fx-card" type="button" data-k="shockwave"><div class="fx-card-top"><span>三圈声波</span><span class="fx-badge">shockwave</span></div><div class="fx-card-desc">三圈等距扩散的极客声波脉冲环。</div></button>
+      <button class="fx-card" type="button" data-k="words"><div class="fx-card-top"><span>极客弹词</span><span class="fx-badge">words</span></div><div class="fx-card-desc">点击浮现 +1 / λ / ∑ / 0x2A / 200 OK 缓升淡出。</div></button>
+    </div>
+  </section>
+
+  <!-- 4. UI & Reading FX (8 multi-select) -->
+  <section class="fx-sec">
+    <div class="fx-sec-head">
+      <h2>四、页面与阅读增强动效（支持自由多选叠加）</h2>
+      <span>多选 · 8 种特效</span>
+    </div>
+    <div class="fx-grid">
+      <button class="fx-card" type="button" data-u="progress"><div class="fx-card-top"><span>顶部阅读进度条</span><span class="fx-badge">progress</span></div><div class="fx-card-desc">页面最顶部 2px 强调色进度条，随滚动实时延展。</div></button>
+      <button class="fx-card" type="button" data-u="tilt"><div class="fx-card-top"><span>卡片 3D 微倾斜</span><span class="fx-badge">tilt</span></div><div class="fx-card-desc">鼠标悬停卡片时产生细腻的 3D 透视倾斜反馈。</div></button>
+      <button class="fx-card" type="button" data-u="cardglow"><div class="fx-card-top"><span>卡片流光感应</span><span class="fx-badge">cardglow</span></div><div class="fx-card-desc">Linear 风格鼠标位置径向微光照亮卡片表面。</div></button>
+      <button class="fx-card" type="button" data-u="reveal"><div class="fx-card-top"><span>首屏错峰渐显</span><span class="fx-badge">reveal</span></div><div class="fx-card-desc">页面模块加载时优雅错峰上浮淡入。</div></button>
+      <button class="fx-card" type="button" data-u="cursorblink"><div class="fx-card-top"><span>终端闪烁光标</span><span class="fx-badge">cursorblink</span></div><div class="fx-card-desc">首页主标题末尾追加极客闪烁强调色光标。</div></button>
+      <button class="fx-card" type="button" data-u="gridbg"><div class="fx-card-top"><span>坐标点阵底纹</span><span class="fx-badge">gridbg</span></div><div class="fx-card-desc">顶部叠加建筑工程坐标网格与柔光渐晕背景。</div></button>
+      <button class="fx-card" type="button" data-u="typewriter"><div class="fx-card-top"><span>打字机副标题</span><span class="fx-badge">typewriter</span></div><div class="fx-card-desc">首页介绍副标题以打字机逐字方式呈现。</div></button>
+      <button class="fx-card" type="button" data-u="magnetic"><div class="fx-card-top"><span>导航微弹动效</span><span class="fx-badge">magnetic</span></div><div class="fx-card-desc">导航链接与按钮悬停时产生轻快微抬升与下划线展开。</div></button>
+    </div>
+  </section>
+
+  <section class="fx-config">
+    <h3>当前组合对应的 hugo.toml 配置（自动实时生成）</h3>
+    <p>选好你喜欢的特效组合后，直接把下面 4 行粘贴进 <code>config/_default/hugo.toml</code> 的 <code>[params]</code> 下即可设为全站默认：</p>
+    <pre id="fxTomlOut"></pre>
+  </section>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      function sync() {
+        const pm = html.getAttribute('data-particles') || 'off';
+        const cm = html.getAttribute('data-cursor') || 'off';
+        const km = html.getAttribute('data-click') || 'off';
+        const ui = new Set((html.getAttribute('data-uifx') || '').split(',').filter(Boolean));
+        document.querySelectorAll('[data-p]').forEach(el => el.classList.toggle('on', el.getAttribute('data-p') === pm));
+        document.querySelectorAll('[data-c]').forEach(el => el.classList.toggle('on', el.getAttribute('data-c') === cm));
+        document.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('on', el.getAttribute('data-k') === km));
+        document.querySelectorAll('[data-u]').forEach(el => el.classList.toggle('on', ui.has(el.getAttribute('data-u'))));
+        const out = document.getElementById('fxTomlOut');
+        if (out) {
+          out.textContent = `[params]\n  particles = "${pm}"\n  cursor = "${cm}"\n  click = "${km}"\n  uifx = "${Array.from(ui).join(',')}"`;
+        }
+      }
+      document.querySelectorAll('[data-p]').forEach(el => el.addEventListener('click', () => window.setBlogParticles && window.setBlogParticles(el.getAttribute('data-p'))));
+      document.querySelectorAll('[data-c]').forEach(el => el.addEventListener('click', () => window.setBlogCursor && window.setBlogCursor(el.getAttribute('data-c'))));
+      document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('click', () => window.setBlogClickFx && window.setBlogClickFx(el.getAttribute('data-k'))));
+      document.querySelectorAll('[data-u]').forEach(el => el.addEventListener('click', () => window.toggleBlogUiFx && window.toggleBlogUiFx(el.getAttribute('data-u'))));
+      document.getElementById('randFxBtn').addEventListener('click', () => window.randomizeBlogFx && window.randomizeBlogFx());
+      document.getElementById('resetFxBtn').addEventListener('click', () => window.resetAllBlogFx && window.resetAllBlogFx());
+      window.addEventListener('blog-fx-change', sync);
+      sync();
+    })();
+  </script>
+{{ end }}

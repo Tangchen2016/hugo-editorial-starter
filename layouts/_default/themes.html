@@ -148,28 +148,9 @@
   </style>
 
   <section class="themes-head">
-    <h1>六套真实博客架构风格</h1>
-    <p>不是简单的「换色皮肤」——每一套都参考了真实口碑独立博客的<strong>版式骨架、导航形态与信息密度</strong>，并与深浅色自由组合为 12 种体验。切换后点回首页即可感受完整结构变化。</p>
+    <h1>十套强个性博客架构风格</h1>
+    <p>拒绝「换色套壳」——涵盖 10 种截然不同的独立博客骨架与视觉人格（从纯文单栏、左侧书房栏到复古桌面窗口、赛博 HUD、独立印刷志与编年史时间轴）。更多 <strong>32 种粒子 / 鼠标 / 点击特效</strong> 请前往独立 <a href="/effects/" style="color:var(--accent);font-weight:600">「特效」Tab →</a></p>
   </section>
-
-  <div class="particle-bar">
-    <div class="particle-bar-info"><strong>✨ 背景粒子</strong>：柔灰浅色系、不抢正文，支持 4 种模式</div>
-    <div class="particle-btns">
-      <button class="p-btn" type="button" data-particle="off">关闭</button>
-      <button class="p-btn" type="button" data-particle="constellation">星轨连线</button>
-      <button class="p-btn" type="button" data-particle="dust">浮动微尘</button>
-      <button class="p-btn" type="button" data-particle="rain">微光雨丝</button>
-    </div>
-  </div>
-  <div class="particle-bar" style="margin-top:10px">
-    <div class="particle-bar-info"><strong>🖱️ 鼠标跟随</strong>：独立开关，支持光晕 / 流光尾迹 / 光环涟漪</div>
-    <div class="particle-btns">
-      <button class="p-btn" type="button" data-cursor-pick="off">关闭</button>
-      <button class="p-btn" type="button" data-cursor-pick="glow">柔和光晕</button>
-      <button class="p-btn" type="button" data-cursor-pick="trail">流光尾迹</button>
-      <button class="p-btn" type="button" data-cursor-pick="ripple">光环涟漪</button>
-    </div>
-  </div>
 
   <div class="style-grid" id="styleGrid">
     <!-- 1. Editorial -->
@@ -312,15 +293,94 @@
       </div>
       <div class="style-actions"><button class="style-btn" type="button" data-pick="garden">切换为数字花园风</button></div>
     </article>
+
+    <!-- 7. Retro OS -->
+    <article class="style-card" data-preset="retro-os">
+      <div class="wire" style="background:#d9d6cc;padding:10px">
+        <div style="border:2px solid #111;background:#f5f3ec;box-shadow:3px 3px 0 rgba(0,0,0,0.25);flex:1;display:flex;flex-direction:column">
+          <div style="background:#e6e2d5;border-bottom:2px solid #111;padding:4px 7px;display:flex;gap:4px;align-items:center">
+            <span style="width:6px;height:6px;border:1px solid #111;background:#fff"></span>
+            <span style="width:6px;height:6px;border:1px solid #111;background:#fff"></span>
+            <span style="margin-left:auto;width:36px;height:4px;background:#111"></span>
+          </div>
+          <div style="padding:8px;display:flex;flex-direction:column;gap:6px">
+            <div style="width:68%;height:7px;background:#111"></div>
+            <div style="width:90%;height:5px;background:#0044cc"></div>
+            <div style="width:78%;height:4px;background:#888"></div>
+          </div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Retro OS · 复古桌面 <span class="style-tag">Mac OS</span></h2>
+        <p>参考 <em>Classic Mac / Poolsuite</em>：整站装进带窗口标题栏、2px 硬框与点阵桌面的复古操作系统窗口。</p>
+      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="retro-os">切换为复古桌面风</button></div>
+    </article>
+
+    <!-- 8. Cyber HUD -->
+    <article class="style-card" data-preset="cyber-hud">
+      <div class="wire" style="background:#070b10;border-color:#00e5ff">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #1e3a52;padding-bottom:5px">
+          <span style="font-family:monospace;font-size:9px;color:#00e5ff">[SYS::LOG]</span>
+          <span style="width:24px;height:5px;background:#00e5ff"></span>
+        </div>
+        <div style="border:1px solid #00e5ff;padding:8px;background:#0c131d;flex:1;display:flex;flex-direction:column;gap:6px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))">
+          <div style="width:72%;height:7px;background:#e2f8ff"></div>
+          <div style="width:92%;height:4px;background:#567d94"></div>
+          <div style="width:50%;height:4px;background:#00e5ff"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Cyber HUD · 赛博终端 <span class="style-tag">FUI</span></h2>
+        <p>暗夜青电光发光、切角科幻容器、微弱扫描线与 `[SYS::LOG]` 终端指令前缀，硬核赛博控制台人格。</p>
+      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="cyber-hud">切换为赛博终端风</button></div>
+    </article>
+
+    <!-- 9. Indie Zine -->
+    <article class="style-card" data-preset="zine">
+      <div class="wire" style="background:#fff8dc;border:2px solid #18181b">
+        <div style="display:inline-block;background:#ffe885;border:2px solid #18181b;box-shadow:3px 3px 0 #e11d48;padding:3px 8px;width:62%;height:18px;transform:rotate(-1deg)"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;margin-top:4px">
+          <div style="background:#fff;border:2px solid #18181b;box-shadow:3px 3px 0 #18181b"></div>
+          <div style="background:#fff;border:2px solid #18181b;box-shadow:3px 3px 0 #e11d48"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Indie Zine · 独立印刷志 <span class="style-tag">Riso</span></h2>
+        <p>参考 <em>Risograph 独立艺术书展</em>：暖黄与玫红撞色套印、微倾标题标贴与粗黑实体偏置阴影。</p>
+      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="zine">切换为独立印刷志</button></div>
+    </article>
+
+    <!-- 10. Timeline -->
+    <article class="style-card" data-preset="timeline">
+      <div class="wire" style="background:#f8f9fa;position:relative;padding-left:24px;justify-content:center;gap:8px">
+        <div style="position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:#7c3aed"></div>
+        <div style="position:relative;background:#fff;border:1px solid #dde2e8;border-radius:6px;padding:6px 8px">
+          <span style="position:absolute;left:-15px;top:8px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #7c3aed"></span>
+          <div style="width:40%;height:4px;background:#7c3aed;margin-bottom:4px"></div>
+          <div style="width:82%;height:5px;background:#111827"></div>
+        </div>
+        <div style="position:relative;background:#fff;border:1px solid #dde2e8;border-radius:6px;padding:6px 8px">
+          <span style="position:absolute;left:-15px;top:8px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #7c3aed"></span>
+          <div style="width:36%;height:4px;background:#7c3aed;margin-bottom:4px"></div>
+          <div style="width:74%;height:5px;background:#111827"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Timeline · 编年史轴 <span class="style-tag">Log</span></h2>
+        <p>整页围绕纵向发光时间轴展开，左侧节点圆点 + 日期标尺 + 右侧里程碑卡片，极适合个人成长与技术日志。</p>
+      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="timeline">切换为编年史时间轴</button></div>
+    </article>
   </div>
 
   <section class="style-config-box">
     <h3>设为站点默认风格</h3>
     <p>在 <code>config/_default/hugo.toml</code> 中修改一行 <code>style</code> 参数，即可将任意一套架构设为整站默认：</p>
     <pre>[params]
-  style = "editorial"         # editorial | overreacted | sidebar | broadsheet | index | garden
-  particles = "constellation" # off | constellation | dust | rain
-  cursor = "glow"             # off | glow | trail | ripple</pre>
+  style = "editorial" # editorial | overreacted | sidebar | broadsheet | index | garden | retro-os | cyber-hud | zine | timeline</pre>
     <a class="style-foot-link" href="/">切换完成后回首页查看完整骨架变化 →</a>
   </section>
 
@@ -352,7 +412,11 @@
         sidebar: '切换为左侧书房栏',
         broadsheet: '切换为铅印报刊风',
         index: '切换为高密度索引表',
-        garden: '切换为数字花园风'
+        garden: '切换为数字花园风',
+        'retro-os': '切换为复古桌面风',
+        'cyber-hud': '切换为赛博终端风',
+        zine: '切换为独立印刷志',
+        timeline: '切换为编年史时间轴'
       };
       function syncCards() {
         const cur = document.documentElement.getAttribute('data-style') || 'editorial';

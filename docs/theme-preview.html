@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-style="editorial" data-particles="constellation" data-cursor="glow">
+<html lang="zh-CN" data-theme="light" data-style="editorial" data-particles="constellation" data-cursor="glow" data-click="burst" data-uifx="progress,cardglow">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hugo Editorial Starter · 六套真实博客架构在线预览</title>
+  <title>Hugo Editorial Starter · 10 套架构 × 32 种特效在线预览</title>
   <style>
     :root {
       --bg: #f6f4ee; --surface: #ffffff; --soft: #eee9de; --border: #e3dfd4; --border-strong: #c9c3b4;
@@ -19,77 +19,64 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.72;
-      transition: background 0.2s, color 0.2s;
-      padding-bottom: 84px;
+      font-family: var(--sans); background: var(--bg); color: var(--ink);
+      line-height: 1.72; transition: background 0.2s, color 0.2s; padding-bottom: 84px;
     }
 
-    #bgParticles {
-      position: absolute; top: 48px; left: 0; width: 100%; height: 480px; pointer-events: none; z-index: 0;
-      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);
-      mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);
-    }
-    #cursorCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50;
-    }
-    #cursorGlow {
-      position: fixed; top: 0; left: 0; width: 320px; height: 320px; border-radius: 50%;
-      pointer-events: none; z-index: 0; opacity: 0;
-      transform: translate3d(-999px, -999px, 0);
-      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
-      transition: opacity 0.25s ease;
-    }
+    #readProgress { position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; background: var(--accent); z-index: 95; pointer-events: none; transition: width 0.08s linear; }
+    #cursorGlow { position: fixed; top: 0; left: 0; width: 320px; height: 320px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0; transform: translate3d(-999px,-999px,0); background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%); transition: opacity 0.25s; }
+    #bgParticles { position: absolute; top: 48px; left: 0; width: 100%; height: 480px; pointer-events: none; z-index: 0; -webkit-mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%); }
+    #cursorCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
     .site-nav, .wrap { position: relative; z-index: 1; }
 
-    /* Switcher */
+    /* UI FX hooks */
+    html.uifx-gridbg body::before {
+      content: ""; position: absolute; top: 48px; left: 0; right: 0; height: 480px; pointer-events: none; z-index: 0;
+      background-image: linear-gradient(to right, rgba(131,126,115,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(131,126,115,0.09) 1px, transparent 1px), radial-gradient(circle, rgba(131,126,115,0.22) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 24px 24px;
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+    }
+    html.uifx-cursorblink .home-head h1::after { content: ""; display: inline-block; width: 0.11em; height: 0.8em; margin-left: 6px; vertical-align: -0.05em; background: var(--accent); animation: fxBlink 1.1s steps(1,end) infinite; }
+    @keyframes fxBlink { 0%,48%{opacity:1} 52%,100%{opacity:0} }
+    html.uifx-cardglow .card, html.uifx-cardglow .featured, html.uifx-cardglow .fx-card { background-image: radial-gradient(240px circle at var(--mx,-200px) var(--my,-200px), var(--accent-soft), transparent 72%); }
+    html.uifx-magnetic .nav-links span:hover { transform: translateY(-2px); display: inline-block; }
+
+    /* Top Control Bar */
     .switcher {
-      position: sticky; top: 0; z-index: 60;
-      display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap;
-      padding: 10px 14px;
-      background: rgba(18, 18, 20, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid #27272a;
+      position: sticky; top: 0; z-index: 70;
+      display: flex; justify-content: center; align-items: center; gap: 5px; flex-wrap: wrap;
+      padding: 9px 12px; background: rgba(16,16,18,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #27272a;
     }
-    .sw-btn {
-      font-size: 12px; font-weight: 500; padding: 6px 11px; border-radius: 7px;
-      border: 1px solid #3f3f46; background: #232328; color: #d4d4d8; cursor: pointer;
-    }
+    .sw-btn { font-size: 11.5px; font-weight: 500; padding: 5px 10px; border-radius: 6px; border: 1px solid #3f3f46; background: #232328; color: #d4d4d8; cursor: pointer; }
     .sw-btn:hover { color: #fff; border-color: #71717a; }
     .sw-btn.active { background: #fff; color: #111; border-color: #fff; font-weight: 650; }
-    .sw-sep { width: 1px; height: 18px; background: #3f3f46; margin: 0 3px; }
+    .sw-btn.fx-tab { border-color: #c85a32; color: #fdba74; }
+    .sw-btn.fx-tab.active { background: #c85a32; color: #fff; border-color: #c85a32; }
+    .sw-sep { width: 1px; height: 16px; background: #3f3f46; margin: 0 3px; }
 
     /* Base Editorial Layout */
-    .site-nav {
-      max-width: 1020px; margin: 0 auto; padding: 24px 28px;
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
+    .site-nav { max-width: 1020px; margin: 0 auto; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
     .brand { display: inline-flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 21px; font-weight: 700; color: var(--ink); text-decoration: none; }
     .brand i { font-style: normal; color: var(--accent); }
     .nav-links { display: flex; gap: 20px; font-size: 13.5px; color: var(--ink-3); align-items: center; }
+    .nav-links span { cursor: pointer; transition: transform 0.15s; }
     .nav-links span.on { color: var(--ink); font-weight: 600; }
     .wrap { max-width: 1020px; margin: 0 auto; padding: 0 28px; }
-    .hero-head { padding: 38px 0 26px; border-bottom: 1px solid var(--border); }
-    .hero-head h1 { font-family: var(--serif); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-    .hero-head p { margin-top: 10px; font-size: 14.5px; color: var(--ink-2); max-width: 58ch; }
-    .featured {
-      margin-top: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 26px 30px; display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 28px; align-items: center;
-    }
+    .home-head { padding: 36px 0 24px; border-bottom: 1px solid var(--border); }
+    .home-head h1 { font-family: var(--serif); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .home-head p { margin-top: 10px; font-size: 14.5px; color: var(--ink-2); max-width: 60ch; }
+    .featured { margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px 28px; display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 24px; align-items: center; transition: transform 0.18s; }
     .kicker { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
     .kicker span { color: var(--ink-3); font-weight: 400; margin-left: 8px; font-family: var(--mono); }
-    .featured h2 { font-family: var(--serif); font-size: 23px; line-height: 1.35; margin-bottom: 8px; }
+    .featured h2 { font-family: var(--serif); font-size: 22px; line-height: 1.35; margin-bottom: 8px; }
     .featured p { font-size: 14px; color: var(--ink-2); }
-    .cover-box { height: 150px; border-radius: 10px; background: var(--soft); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
-    .grid-3 { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .cover-box { height: 142px; border-radius: 10px; background: var(--soft); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .grid-3 { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: transform 0.18s; }
     .card h4 { font-family: var(--serif); font-size: 16px; line-height: 1.4; }
     .card p { font-size: 13px; color: var(--ink-2); }
     .card-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); font-family: var(--mono); padding-top: 8px; border-top: 1px solid var(--border); }
-    .list-head { margin-top: 32px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .list-head { margin-top: 30px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .list-head h3 { font-family: var(--serif); font-size: 17px; }
     .post-list { display: flex; flex-direction: column; }
     .row { display: grid; grid-template-columns: 104px 1fr 90px; gap: 16px; align-items: baseline; padding: 16px 8px; border-bottom: 1px solid var(--border); }
@@ -99,51 +86,35 @@
     .row-cat { display: inline-block; margin-top: 6px; font-size: 11px; padding: 1px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .row-time { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-align: right; }
 
-    /* 2. Overreacted (Pure Text 680px) */
-    [data-style="overreacted"] {
-      --bg: #ffffff; --surface: #ffffff; --border: #eaeaea; --ink: #111111; --ink-2: #4b5563; --ink-3: #8c8c8c; --accent: #d946ef;
-      --serif: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
-    }
-    [data-theme="dark"][data-style="overreacted"] { --bg: #111111; --surface: #171717; --border: #262626; --ink: #f5f5f5; --ink-2: #a3a3a3; --accent: #e879f9; }
+    /* 2. Overreacted */
+    [data-style="overreacted"] { --bg:#fff; --surface:#fff; --border:#eaeaea; --ink:#111; --ink-2:#4b5563; --ink-3:#8c8c8c; --accent:#d946ef; --serif:-apple-system,BlinkMacSystemFont,"Inter",sans-serif; }
+    [data-theme="dark"][data-style="overreacted"] { --bg:#111; --surface:#171717; --border:#262626; --ink:#f5f5f5; --ink-2:#a3a3a3; --accent:#e879f9; }
     [data-style="overreacted"] .site-nav, [data-style="overreacted"] .wrap { max-width: 680px; }
-    [data-style="overreacted"] .site-nav { border-bottom: none; padding-top: 34px; }
+    [data-style="overreacted"] .site-nav, [data-style="overreacted"] .home-head { border-bottom: none; }
     [data-style="overreacted"] .brand-mark, [data-style="overreacted"] .featured, [data-style="overreacted"] .grid-3, [data-style="overreacted"] .list-head, [data-style="overreacted"] .row-cat, [data-style="overreacted"] .row-time { display: none; }
-    [data-style="overreacted"] .hero-head { border-bottom: none; padding: 16px 0 22px; }
-    [data-style="overreacted"] .hero-head h1 { font-size: 26px; font-weight: 800; }
     [data-style="overreacted"] .row { display: block; padding: 20px 0; }
     [data-style="overreacted"] .row-title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
-    [data-style="overreacted"] .row:hover .row-title { color: var(--accent); }
 
-    /* 3. Sidebar (Fixed Left Rail) */
-    [data-style="sidebar"] {
-      --bg: #fafafa; --surface: #ffffff; --soft: #f0f0f2; --border: #e5e5e8; --ink: #141416; --ink-2: #52525b; --accent: #2563eb;
-      --serif: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
-    }
-    [data-theme="dark"][data-style="sidebar"] { --bg: #0e0e10; --surface: #161619; --soft: #1f1f24; --border: #26262c; --ink: #f4f4f6; --ink-2: #a1a1aa; --accent: #60a5fa; }
+    /* 3. Sidebar */
+    [data-style="sidebar"] { --bg:#fafafa; --surface:#fff; --soft:#f0f0f2; --border:#e5e5e8; --ink:#141416; --ink-2:#52525b; --accent:#2563eb; --serif:-apple-system,BlinkMacSystemFont,"Inter",sans-serif; }
+    [data-theme="dark"][data-style="sidebar"] { --bg:#0e0e10; --surface:#161619; --soft:#1f1f24; --border:#26262c; --ink:#f4f4f6; --ink-2:#a1a1aa; --accent:#60a5fa; }
     @media (min-width: 860px) {
-      [data-style="sidebar"] .site-nav {
-        position: fixed; top: 52px; left: 0; bottom: 0; width: 230px; max-width: 230px; margin: 0;
-        flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 24px;
-        background: var(--surface); border-bottom: none; border-right: 1px solid var(--border);
-      }
+      [data-style="sidebar"] .site-nav { position: fixed; top: 48px; left: 0; bottom: 0; width: 220px; max-width: 220px; margin: 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 22px; background: var(--surface); border-bottom: none; border-right: 1px solid var(--border); }
       [data-style="sidebar"] .nav-links { flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
-      [data-style="sidebar"] .nav-links span { padding: 7px 12px; border-radius: 7px; }
+      [data-style="sidebar"] .nav-links span { padding: 7px 10px; border-radius: 7px; }
       [data-style="sidebar"] .nav-links span.on { background: var(--soft); }
-      [data-style="sidebar"] .wrap { margin-left: 230px; max-width: 820px; padding-left: 44px; }
+      [data-style="sidebar"] .wrap { margin-left: 220px; max-width: 820px; padding-left: 44px; }
     }
     [data-style="sidebar"] .featured, [data-style="sidebar"] .grid-3 { display: none; }
 
-    /* 4. Broadsheet (Classic Print Newspaper) */
-    [data-style="broadsheet"] {
-      --bg: #faf9f5; --surface: #faf9f5; --border: #1a1a1a; --ink: #111111; --ink-2: #333333; --accent: #7f1d1d;
-      --sans: "Songti SC", "Noto Serif SC", Georgia, serif;
-    }
-    [data-theme="dark"][data-style="broadsheet"] { --bg: #111110; --surface: #161614; --border: #52524e; --ink: #f5f3ec; --ink-2: #c8c5bc; --accent: #f87171; }
+    /* 4. Broadsheet */
+    [data-style="broadsheet"] { --bg:#faf9f5; --surface:#faf9f5; --border:#1a1a1a; --ink:#111; --ink-2:#333; --accent:#7f1d1d; --sans:"Songti SC",Georgia,serif; }
+    [data-theme="dark"][data-style="broadsheet"] { --bg:#111110; --surface:#161614; --border:#52524e; --ink:#f5f3ec; --ink-2:#c8c5bc; --accent:#f87171; }
     [data-style="broadsheet"] .site-nav { flex-direction: column; gap: 12px; border-top: 4px solid var(--border); box-shadow: 0 3px 0 var(--bg), 0 4px 0 var(--border); }
     [data-style="broadsheet"] .brand-mark, [data-style="broadsheet"] .grid-3, [data-style="broadsheet"] .row-time { display: none; }
-    [data-style="broadsheet"] .brand { font-size: 32px; letter-spacing: 0.1em; text-transform: uppercase; }
-    [data-style="broadsheet"] .hero-head { text-align: center; }
-    [data-style="broadsheet"] .hero-head p { margin: 8px auto 0; }
+    [data-style="broadsheet"] .brand { font-size: 30px; letter-spacing: 0.1em; text-transform: uppercase; }
+    [data-style="broadsheet"] .home-head { text-align: center; }
+    [data-style="broadsheet"] .home-head p { margin: 8px auto 0; }
     [data-style="broadsheet"] .featured, [data-style="broadsheet"] .cover-box { border-radius: 0; }
     @media (min-width: 760px) {
       [data-style="broadsheet"] .post-list { display: grid; grid-template-columns: 1fr 1fr; }
@@ -151,56 +122,100 @@
       [data-style="broadsheet"] .row:nth-child(2n) { border-right: none; }
     }
 
-    /* 5. Index (Dense Monospace Table) */
-    [data-style="index"] {
-      --bg: #ffffff; --surface: #ffffff; --border: #e4e4e7; --ink: #09090b; --ink-2: #52525b; --accent: #09090b;
-      --serif: "SF Mono", Menlo, monospace; --sans: "SF Mono", Menlo, "PingFang SC", monospace;
-    }
-    [data-theme="dark"][data-style="index"] { --bg: #09090b; --surface: #09090b; --border: #27272a; --ink: #fafafa; --ink-2: #a1a1aa; --accent: #fafafa; }
+    /* 5. Index */
+    [data-style="index"] { --bg:#fff; --surface:#fff; --border:#e4e4e7; --ink:#09090b; --ink-2:#52525b; --accent:#09090b; --serif:ui-monospace,Menlo,monospace; --sans:ui-monospace,Menlo,"PingFang SC",monospace; }
+    [data-theme="dark"][data-style="index"] { --bg:#09090b; --surface:#09090b; --border:#27272a; --ink:#fafafa; --ink-2:#a1a1aa; --accent:#fafafa; }
     [data-style="index"] .site-nav, [data-style="index"] .wrap { max-width: 880px; }
     [data-style="index"] .featured, [data-style="index"] .grid-3, [data-style="index"] .row-desc { display: none; }
-    [data-style="index"] .hero-head h1 { font-size: 20px; }
+    [data-style="index"] .home-head h1 { font-size: 20px; }
     [data-style="index"] .row { padding: 10px; border-bottom-style: dashed; align-items: center; }
     [data-style="index"] .row:hover { background: var(--ink); color: var(--bg); }
     [data-style="index"] .row:hover * { color: var(--bg) !important; background: transparent !important; }
-    [data-style="index"] .row-title { font-size: 13.5px; }
 
-    /* 6. Garden (Asymmetric Digital Garden) */
-    [data-style="garden"] {
-      --bg: #f7f6f1; --surface: #fcfcf8; --border: #b6b3a0; --ink: #1f2622; --ink-2: #4c5750; --accent: #2f6f55; --accent-soft: rgba(47,111,85,0.1);
-    }
-    [data-theme="dark"][data-style="garden"] { --bg: #121614; --surface: #181e1b; --border: #43544b; --ink: #eaf0ec; --ink-2: #b5c3ba; --accent: #5bbf96; }
+    /* 6. Garden */
+    [data-style="garden"] { --bg:#f7f6f1; --surface:#fcfcf8; --border:#b6b3a0; --ink:#1f2622; --ink-2:#4c5750; --accent:#2f6f55; --accent-soft:rgba(47,111,85,0.1); }
+    [data-theme="dark"][data-style="garden"] { --bg:#121614; --surface:#181e1b; --border:#43544b; --ink:#eaf0ec; --ink-2:#b5c3ba; --accent:#5bbf96; }
     [data-style="garden"] .featured, [data-style="garden"] .grid-3 { display: none; }
-    [data-style="garden"] .site-nav, [data-style="garden"] .hero-head { border-bottom-style: dashed; }
+    [data-style="garden"] .site-nav, [data-style="garden"] .home-head { border-bottom-style: dashed; }
     @media (min-width: 760px) {
       [data-style="garden"] .post-list { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 16px; margin-top: 18px; }
       [data-style="garden"] .row { display: flex; flex-direction: column; justify-content: space-between; padding: 20px 22px; border: 1px dashed var(--border); border-radius: 14px; background: var(--surface); }
-      [data-style="garden"] .row:hover { border-style: solid; border-color: var(--accent); }
       [data-style="garden"] .row-time { text-align: left; margin-top: 10px; }
     }
 
-    @media (max-width: 760px) {
-      .featured, .grid-3 { grid-template-columns: 1fr; }
-      .row { grid-template-columns: 1fr; gap: 4px; }
-      .row-time { text-align: left; }
-    }
+    /* 7. Retro OS */
+    [data-style="retro-os"] { --bg:#d9d6cc; --surface:#f5f3ec; --soft:#e6e2d5; --border:#1a1a1a; --ink:#111; --ink-2:#3a3a3a; --accent:#0044cc; --serif:ui-monospace,Menlo,"PingFang SC",monospace; }
+    [data-theme="dark"][data-style="retro-os"] { --bg:#1e2024; --surface:#282b30; --soft:#33373e; --border:#d4d4d8; --ink:#f4f4f5; --ink-2:#c4c4cc; --accent:#60a5fa; }
+    [data-style="retro-os"] body { background-image: radial-gradient(rgba(0,0,0,0.16) 1px, transparent 1px); background-size: 6px 6px; }
+    [data-style="retro-os"] .site-nav { max-width: 940px; margin-top: 22px; background: var(--soft); border: 2px solid var(--border); border-radius: 6px 6px 0 0; padding: 12px 20px; box-shadow: 6px 6px 0 rgba(0,0,0,0.22); }
+    [data-style="retro-os"] .wrap { max-width: 940px; background: var(--surface); border: 2px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; padding-bottom: 34px; box-shadow: 6px 6px 0 rgba(0,0,0,0.22); }
+    [data-style="retro-os"] .featured, [data-style="retro-os"] .card { border: 1.5px solid var(--border); border-radius: 2px; box-shadow: 3px 3px 0 var(--border); }
+
+    /* 8. Cyber HUD */
+    [data-style="cyber-hud"] { --bg:#070b10; --surface:#0c131d; --soft:#121e2e; --border:#1e3a52; --ink:#e2f8ff; --ink-2:#8fb8cc; --ink-3:#567d94; --accent:#00e5ff; --accent-soft:rgba(0,229,255,0.14); --serif:ui-monospace,Menlo,monospace; --sans:ui-monospace,Menlo,"PingFang SC",monospace; }
+    [data-style="cyber-hud"] body { background-image: repeating-linear-gradient(0deg,rgba(0,229,255,0.03) 0,rgba(0,229,255,0.03) 1px,transparent 1px,transparent 4px); }
+    [data-style="cyber-hud"] .brand { color: var(--accent); text-shadow: 0 0 12px rgba(0,229,255,0.45); }
+    [data-style="cyber-hud"] .home-head h1::before { content: "[SYS::LOG] "; color: var(--accent); font-size: 0.6em; }
+    [data-style="cyber-hud"] .featured, [data-style="cyber-hud"] .card { border-radius: 0; clip-path: polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px)); }
+
+    /* 9. Indie Zine */
+    [data-style="zine"] { --bg:#fff8dc; --surface:#fff; --soft:#ffe885; --border:#18181b; --ink:#18181b; --ink-2:#3f3f46; --accent:#e11d48; --accent-soft:rgba(225,29,72,0.14); }
+    [data-theme="dark"][data-style="zine"] { --bg:#17131c; --surface:#211b29; --soft:#312540; --border:#facc15; --ink:#fefce8; --ink-2:#e4d8f2; --accent:#fb7185; }
+    [data-style="zine"] .site-nav { border-bottom: 3px solid var(--border); }
+    [data-style="zine"] .home-head h1 { font-size: 38px; font-weight: 900; transform: rotate(-0.6deg); display: inline-block; background: var(--soft); padding: 4px 14px; border: 2.5px solid var(--border); box-shadow: 5px 5px 0 var(--accent); }
+    [data-style="zine"] .featured, [data-style="zine"] .card { border: 2.5px solid var(--border); border-radius: 4px; box-shadow: 5px 5px 0 var(--border); }
+    [data-style="zine"] .card:nth-child(2n) { box-shadow: 5px 5px 0 var(--accent); }
+
+    /* 10. Timeline */
+    [data-style="timeline"] { --bg:#f8f9fa; --surface:#fff; --border:#dde2e8; --ink:#111827; --ink-2:#4b5563; --accent:#7c3aed; --accent-soft:rgba(124,58,237,0.1); }
+    [data-theme="dark"][data-style="timeline"] { --bg:#0f1117; --surface:#161922; --border:#2a3040; --ink:#f3f4f6; --ink-2:#9ca3af; --accent:#a78bfa; }
+    [data-style="timeline"] .site-nav, [data-style="timeline"] .wrap { max-width: 820px; }
+    [data-style="timeline"] .featured, [data-style="timeline"] .grid-3, [data-style="timeline"] .row-time { display: none; }
+    [data-style="timeline"] .post-list { position: relative; padding-left: 34px; margin-top: 16px; gap: 16px; }
+    [data-style="timeline"] .post-list::before { content: ""; position: absolute; left: 11px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(to bottom, var(--accent), var(--border)); }
+    [data-style="timeline"] .row { position: relative; display: block; padding: 18px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    [data-style="timeline"] .row::before { content: ""; position: absolute; left: -29px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    [data-style="timeline"] .row-date { color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+
+    /* Effects Lab Panel */
+    .view-hidden { display: none !important; }
+    .fx-sec { margin-top: 28px; }
+    .fx-sec-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .fx-sec-head h2 { font-family: var(--serif); font-size: 18px; }
+    .fx-sec-head span { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+    .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .fx-card { text-align: left; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; color: var(--ink); font-family: inherit; display: flex; flex-direction: column; gap: 5px; }
+    .fx-card.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .fx-card-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 650; }
+    .fx-badge { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; background: var(--soft); color: var(--ink-3); }
+    .fx-card.on .fx-badge { background: var(--accent); color: var(--bg); }
+    .fx-card-desc { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+    .fx-toolbar { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .fx-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .fx-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+    @media (max-width: 760px) { .featured, .grid-3 { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; gap: 4px; } .row-time { text-align: left; } }
   </style>
 </head>
 <body>
+  <div id="readProgress" aria-hidden="true"></div>
   <div id="cursorGlow" aria-hidden="true"></div>
   <canvas id="bgParticles" aria-hidden="true"></canvas>
   <canvas id="cursorCanvas" aria-hidden="true"></canvas>
 
   <div class="switcher">
-    <button class="sw-btn active" data-s="editorial">1 · 独立刊物</button>
-    <button class="sw-btn" data-s="overreacted">2 · 纯文极简流</button>
-    <button class="sw-btn" data-s="sidebar">3 · 左侧书房栏</button>
-    <button class="sw-btn" data-s="broadsheet">4 · 铅印报刊</button>
-    <button class="sw-btn" data-s="index">5 · 高密度索引表</button>
-    <button class="sw-btn" data-s="garden">6 · 数字花园</button>
+    <button class="sw-btn active" data-s="editorial">1·独立刊物</button>
+    <button class="sw-btn" data-s="overreacted">2·纯文流</button>
+    <button class="sw-btn" data-s="sidebar">3·左侧书房</button>
+    <button class="sw-btn" data-s="broadsheet">4·铅印报刊</button>
+    <button class="sw-btn" data-s="index">5·索引表</button>
+    <button class="sw-btn" data-s="garden">6·数字花园</button>
+    <button class="sw-btn" data-s="retro-os">7·复古桌面</button>
+    <button class="sw-btn" data-s="cyber-hud">8·赛博HUD</button>
+    <button class="sw-btn" data-s="zine">9·独立印刷志</button>
+    <button class="sw-btn" data-s="timeline">10·编年史轴</button>
     <span class="sw-sep"></span>
-    <button class="sw-btn" id="pBtn">粒子：星轨</button>
-    <button class="sw-btn" id="cBtn">鼠标：光晕</button>
+    <button class="sw-btn fx-tab" id="toggleFxViewBtn">✨ 特效实验室 (32种)</button>
     <button class="sw-btn" id="modeBtn">深色</button>
   </div>
 
@@ -214,21 +229,22 @@
       <span>Editorial<i>.</i></span>
     </a>
     <nav class="nav-links">
-      <span class="on">文章</span><span>分类</span><span>风格</span><span>关于</span>
+      <span class="on" id="navHome">文章</span><span>分类</span><span id="navFx">特效 (32)</span><span>关于</span>
     </nav>
   </header>
 
-  <main class="wrap">
-    <section class="hero-head">
+  <!-- VIEW 1: Blog Preview -->
+  <main class="wrap" id="blogView">
+    <section class="home-head">
       <h1>技术写作与系统思考</h1>
-      <p>6 套真正改变页面骨架的独立博客架构 × 可选背景粒子动效 × 深浅色自由组合。</p>
+      <p>10 套强个性独立博客架构 × 32 种零依赖原生特效（粒子 / 鼠标跟随 / 点击反馈 / 页面增强）自由组合。</p>
     </section>
 
     <section class="featured">
       <div>
         <div class="kicker">最新文章 · 工程实践<span>2026-10-03</span></div>
-        <h2>为什么选择暖纸极简风：Hugo Editorial Starter 设计说明</h2>
-        <p>介绍这套零外部依赖的 Hugo 博客模板如何在一套 HTML 上呈现 6 种截然不同的真实博客骨架。</p>
+        <h2>拒绝千篇一律：在一套 Hugo 模板里装下 10 种博客人格</h2>
+        <p>从 680px 纯文流、左侧书房双栏到复古 Mac 窗口、赛博 HUD、独立印刷志与编年史时间轴，零外部依赖开箱即用。</p>
       </div>
       <div class="cover-box">
         <svg width="140" height="84" viewBox="0 0 160 96" fill="none">
@@ -243,225 +259,133 @@
     </section>
 
     <section class="grid-3">
-      <article class="card">
-        <div><div class="kicker">工程实践</div><h4>六套真实博客架构与版式切换</h4><p>从单栏纯文流到左侧固定书房栏与铅印报刊。</p></div>
-        <div class="card-foot"><span>2026-10-03</span><span>4 分钟</span></div>
-      </article>
-      <article class="card">
-        <div><div class="kicker">基础学科</div><h4>长文排版与 KaTeX 数学公式演示</h4><p>支持行内/块级公式、Scroll-Spy 目录与 Lightbox。</p></div>
-        <div class="card-foot"><span>2026-10-02</span><span>5 分钟</span></div>
-      </article>
-      <article class="card">
-        <div><div class="kicker">系统架构</div><h4>两级专题分类与 ⌘K 零后端搜索</h4><p>YAML 维护宏观板块，/index.json 毫秒级检索。</p></div>
-        <div class="card-foot"><span>2026-10-01</span><span>4 分钟</span></div>
-      </article>
+      <article class="card"><div><div class="kicker">工程实践</div><h4>十套真实博客骨架与反套壳设计</h4><p>点击顶部 10 个风格按钮，感受导航、栏宽与印刷性格的彻底变化。</p></div><div class="card-foot"><span>2026-10-03</span><span>4 分钟</span></div></article>
+      <article class="card"><div><div class="kicker">交互特效</div><h4>32 种零依赖原生特效引擎</h4><p>点击顶部「✨ 特效实验室」，自由组合背景粒子、鼠标与点击特效。</p></div><div class="card-foot"><span>2026-10-02</span><span>5 分钟</span></div></article>
+      <article class="card"><div><div class="kicker">系统架构</div><h4>两级专题分类与 ⌘K 零后端搜索</h4><p>YAML 维护宏观板块，/index.json 实现毫秒级全文检索。</p></div><div class="card-foot"><span>2026-10-01</span><span>4 分钟</span></div></article>
     </section>
 
     <div class="list-head"><h3>全部文章</h3></div>
-
     <div class="post-list">
-      <div class="row">
-        <div class="row-date">2026-10-03</div>
-        <div>
-          <div class="row-title">为什么选择暖纸极简风：Hugo Editorial Starter 设计说明</div>
-          <div class="row-desc">零外部依赖的 Hugo 博客模板，支持 6 套真实博客骨架与可选背景粒子。</div>
-          <span class="row-cat">工程实践</span>
-        </div>
-        <div class="row-time">4 分钟阅读</div>
-      </div>
-      <div class="row">
-        <div class="row-date">2026-10-02</div>
-        <div>
-          <div class="row-title">长文排版与 KaTeX 数学公式渲染演示</div>
-          <div class="row-desc">开箱即用的 KaTeX 数学公式、Scroll-Spy 目录与图片 Lightbox 放大体验。</div>
-          <span class="row-cat">基础学科</span>
-        </div>
-        <div class="row-time">5 分钟阅读</div>
-      </div>
-      <div class="row">
-        <div class="row-date">2026-10-01</div>
-        <div>
-          <div class="row-title">两级专题分类与 ⌘K 零后端全局搜索实现</div>
-          <div class="row-desc">通过 data/category_groups.yaml 与 /index.json 优雅组织长文知识库。</div>
-          <span class="row-cat">系统架构</span>
-        </div>
-        <div class="row-time">4 分钟阅读</div>
-      </div>
-      <div class="row">
-        <div class="row-date">2026-09-28</div>
-        <div>
-          <div class="row-title">如何用 AI 定制一套不带「换皮味」的博客主题</div>
-          <div class="row-desc">从导航几何、阅读栏宽与信息密度出发，而不是只替换 CSS 主色变量。</div>
-          <span class="row-cat">设计笔记</span>
-        </div>
-        <div class="row-time">6 分钟阅读</div>
-      </div>
+      <div class="row"><div class="row-date">2026-10-03</div><div><div class="row-title">拒绝千篇一律：在一套 Hugo 模板里装下 10 种博客人格</div><div class="row-desc">从纯文流、左侧书房到复古桌面窗口、赛博 HUD、独立印刷志与编年史时间轴。</div><span class="row-cat">工程实践</span></div><div class="row-time">4 分钟阅读</div></div>
+      <div class="row"><div class="row-date">2026-10-02</div><div><div class="row-title">长文排版与 KaTeX 数学公式渲染演示</div><div class="row-desc">开箱即用的 KaTeX 数学公式、Scroll-Spy 目录与图片 Lightbox 放大体验。</div><span class="row-cat">基础学科</span></div><div class="row-time">5 分钟阅读</div></div>
+      <div class="row"><div class="row-date">2026-10-01</div><div><div class="row-title">两级专题分类与 ⌘K 零后端全局搜索实现</div><div class="row-desc">通过 data/category_groups.yaml 与 /index.json 优雅组织长文知识库。</div><span class="row-cat">系统架构</span></div><div class="row-time">4 分钟阅读</div></div>
+      <div class="row"><div class="row-date">2026-09-28</div><div><div class="row-title">如何用 AI 定制一套不带「换皮味」的博客主题</div><div class="row-desc">从导航几何、阅读栏宽与信息密度出发，而不是只替换 CSS 主色变量。</div><span class="row-cat">设计笔记</span></div><div class="row-time">6 分钟阅读</div></div>
     </div>
   </main>
 
+  <!-- VIEW 2: 32-Effect Lab -->
+  <main class="wrap view-hidden" id="fxView">
+    <section class="home-head">
+      <h1>✨ 特效实验室（32 种原生特效）</h1>
+      <p>点击任意卡片实时生效，选完可切回博客视图在 10 套主题上任意组合体验。</p>
+      <div class="fx-toolbar">
+        <button class="fx-btn primary" id="randBtn">🎲 随机组合一套</button>
+        <button class="fx-btn" id="resetBtn">关闭全部特效</button>
+        <button class="fx-btn" id="backBlogBtn">← 回到博客视图看效果</button>
+      </div>
+    </section>
+
+    <section class="fx-sec">
+      <div class="fx-sec-head"><h2>一、背景环境粒子（10 种 + 关闭）</h2><span>顶部 Hero 随页滚动</span></div>
+      <div class="fx-grid" id="pGrid"></div>
+    </section>
+    <section class="fx-sec">
+      <div class="fx-sec-head"><h2>二、鼠标跟随动效（8 种 + 关闭）</h2><span>独立开关</span></div>
+      <div class="fx-grid" id="cGrid"></div>
+    </section>
+    <section class="fx-sec">
+      <div class="fx-sec-head"><h2>三、点击反馈交互（6 种 + 关闭）</h2><span>点击空白处试玩</span></div>
+      <div class="fx-grid" id="kGrid"></div>
+    </section>
+    <section class="fx-sec">
+      <div class="fx-sec-head"><h2>四、页面与阅读增强（8 种多选）</h2><span>可自由叠加</span></div>
+      <div class="fx-grid" id="uGrid"></div>
+    </section>
+  </main>
+
+  <script src="/js/effects.js"></script>
   <script>
-    const html = document.documentElement;
-    const modeBtn = document.getElementById('modeBtn');
-    const pBtn = document.getElementById('pBtn');
-    const cBtn = document.getElementById('cBtn');
-    const pModes = ['constellation', 'dust', 'rain', 'off'];
-    const pLabels = { constellation: '粒子：星轨', dust: '粒子：微尘', rain: '粒子：微雨', off: '粒子：关闭' };
-    const cModes = ['glow', 'trail', 'ripple', 'off'];
-    const cLabels = { glow: '鼠标：光晕', trail: '鼠标：尾迹', ripple: '鼠标：涟漪', off: '鼠标：关闭' };
+    (function () {
+      const html = document.documentElement;
+      const blogView = document.getElementById('blogView');
+      const fxView = document.getElementById('fxView');
+      const toggleFxBtn = document.getElementById('toggleFxViewBtn');
+      const modeBtn = document.getElementById('modeBtn');
 
-    document.querySelectorAll('[data-s]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        html.setAttribute('data-style', btn.getAttribute('data-s'));
-        document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('active', b === btn));
+      function showFx(show) {
+        blogView.classList.toggle('view-hidden', show);
+        fxView.classList.toggle('view-hidden', !show);
+        toggleFxBtn.classList.toggle('active', show);
+        document.getElementById('navHome').classList.toggle('on', !show);
+        document.getElementById('navFx').classList.toggle('on', show);
+      }
+      toggleFxBtn.addEventListener('click', () => showFx(fxView.classList.contains('view-hidden')));
+      document.getElementById('navFx').addEventListener('click', () => showFx(true));
+      document.getElementById('navHome').addEventListener('click', () => showFx(false));
+      document.getElementById('backBlogBtn').addEventListener('click', () => showFx(false));
+
+      document.querySelectorAll('[data-s]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          html.setAttribute('data-style', btn.getAttribute('data-s'));
+          document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('active', b === btn));
+          showFx(false);
+        });
       });
-    });
-    modeBtn.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      modeBtn.textContent = next === 'dark' ? '浅色' : '深色';
-    });
+      modeBtn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        modeBtn.textContent = next === 'dark' ? '浅色' : '深色';
+      });
 
-    /* Independent Soft Particles + Multi-Mode Cursor FX */
-    const canvas = document.getElementById('bgParticles');
-    const cCanvas = document.getElementById('cursorCanvas');
-    const glowEl = document.getElementById('cursorGlow');
-    const ctx = canvas.getContext('2d');
-    const cctx = cCanvas.getContext('2d');
-    let w = 0, h = 480, vh = 0, nodes = [], trails = [], rings = [], bursts = [], mouse = { x: -9999, y: -9999 }, pMouse = { x: -9999, y: -9999 }, glow = { x: -999, y: -999 }, ringPos = { x: -999, y: -999 }, raf = null;
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = 480; vh = window.innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cCanvas.width = w * dpr; cCanvas.height = vh * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    function seed(mode) {
-      const n = mode === 'rain' ? 48 : mode === 'constellation' ? 60 : 44;
-      nodes = Array.from({ length: n }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: mode === 'rain' ? 0 : (Math.random() - 0.5) * 0.36,
-        vy: mode === 'rain' ? 1.2 + Math.random() * 1.4 : (Math.random() - 0.5) * 0.36,
-        r: mode === 'rain' ? 10 + Math.random() * 14 : 1.2 + Math.random() * 1.2,
-        a: 0.16 + Math.random() * 0.16
-      }));
-    }
-    function needsLoop() {
-      return html.getAttribute('data-particles') !== 'off' || html.getAttribute('data-cursor') !== 'off' || bursts.length || trails.length || rings.length;
-    }
-    function step() {
-      if (!needsLoop()) { ctx.clearRect(0, 0, w, h); cctx.clearRect(0, 0, w, vh); raf = null; return; }
-      ctx.clearRect(0, 0, w, h);
-      cctx.clearRect(0, 0, w, vh);
-      const pm = html.getAttribute('data-particles');
-      const cm = html.getAttribute('data-cursor');
-      const cs = getComputedStyle(html);
-      const soft = cs.getPropertyValue('--ink-3').trim() || '#837e73';
-      const accent = cs.getPropertyValue('--accent').trim() || '#c85a32';
+      const P_LIST = [
+        ['off','关闭粒子','零 CPU 占用'],['constellation','星轨连线','柔灰节点与轻拂连线'],['dust','暖纸微尘','慢漂微光颗粒'],
+        ['rain','极客微雨','纤细斜落微光雨丝'],['snow','静谧飘雪','正弦摇曳柔雪'],['matrix','代码雨矩阵','0/1/λ/∑ 极客瀑布'],
+        ['fireflies','夏夜萤火','呼吸闪烁暖光点'],['sakura','落樱花瓣','旋转飘落柔粉花瓣'],['bubbles','轻盈气泡','底部上浮空心气泡'],
+        ['waves','流动正弦波','三层数学正弦波纹'],['aurora','漂移极光','柔和双色极光晕染']
+      ];
+      const C_LIST = [
+        ['off','关闭跟随','纯原生指针'],['glow','柔和光晕','惯性聚光灯跟随'],['trail','流光尾迹','渐隐微光圆点拖尾'],
+        ['ribbon','丝带轨迹','连续强调色细丝带'],['ring','磁吸光环','悬停链接自动放大'],['crosshair','极客准星','十字线+实时坐标'],
+        ['sparkle','星尘洒落','划过洒出十字星芒'],['orbit','卫星轨道','3 颗卫星绕鼠标公转'],['spotlight','双圈雷达','同心双层细线光环']
+      ];
+      const K_LIST = [
+        ['off','关闭点击','无额外反馈'],['burst','微光散射','12 颗微尘轻盈绽放'],['ripple','水波涟漪','双层扩散空心圆环'],
+        ['firework','重力烟花','带重力下坠彩色礼花'],['confetti','纸屑礼炮','旋转飘落彩色纸屑'],['shockwave','三圈声波','三圈等距脉冲环'],
+        ['words','极客弹词','浮现 +1/λ/∑/0x2A']
+      ];
+      const U_LIST = [
+        ['progress','顶部阅读进度条','随滚动延展细线'],['tilt','卡片 3D 微倾斜','悬停物理透视倾斜'],['cardglow','卡片流光感应','Linear 风格微光'],
+        ['reveal','首屏错峰渐显','上浮淡入动效'],['cursorblink','终端闪烁光标','标题末尾闪烁光标'],['gridbg','坐标点阵底纹','顶部工程坐标网格'],
+        ['typewriter','打字机副标题','逐字打印效果'],['magnetic','导航微弹动效','悬停轻快微抬升']
+      ];
 
-      if (pm !== 'off') {
-        for (let i = 0; i < nodes.length; i++) {
-          const n = nodes[i];
-          if (pm === 'rain') {
-            n.y += n.vy; if (n.y - n.r > h) { n.y = -n.r; n.x = Math.random() * w; }
-            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(n.x, n.y + n.r);
-            ctx.strokeStyle = (i % 5 === 0) ? accent : soft; ctx.globalAlpha = n.a * 0.85; ctx.lineWidth = 1; ctx.stroke();
-            continue;
-          }
-          const dx = n.x - pMouse.x, dy = n.y - pMouse.y, d2 = dx * dx + dy * dy;
-          if (d2 < 25600 && d2 > 1) {
-            const dist = Math.sqrt(d2), f = (160 - dist) / 160 * 0.04;
-            n.vx += (dx / dist) * f; n.vy += (dy / dist) * f;
-            if (pm === 'constellation') {
-              ctx.beginPath(); ctx.moveTo(pMouse.x, pMouse.y); ctx.lineTo(n.x, n.y);
-              ctx.strokeStyle = accent; ctx.globalAlpha = (1 - dist / 160) * 0.22; ctx.lineWidth = 0.8; ctx.stroke();
-            }
-          }
-          n.vx *= 0.99; n.vy *= 0.99;
-          if (Math.hypot(n.vx, n.vy) < 0.14) { n.vx += (Math.random() - 0.5) * 0.03; n.vy += (Math.random() - 0.5) * 0.03; }
-          n.x += n.vx; n.y += n.vy;
-          if (n.x < 0) n.x = w; if (n.x > w) n.x = 0;
-          if (n.y < 0) n.y = h; if (n.y > h) n.y = 0;
-          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fillStyle = (i % 4 === 0) ? accent : soft; ctx.globalAlpha = n.a; ctx.fill();
-          if (pm === 'constellation') {
-            for (let j = i + 1; j < nodes.length; j++) {
-              const m = nodes[j], dist = Math.hypot(n.x - m.x, n.y - m.y);
-              if (dist < 132) {
-                ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
-                ctx.strokeStyle = (i % 4 === 0 && j % 4 === 0) ? accent : soft; ctx.globalAlpha = (1 - dist / 132) * 0.11; ctx.lineWidth = 0.65; ctx.stroke();
-              }
-            }
-          }
-        }
+      function renderCards(id, list, attr, fn) {
+        const el = document.getElementById(id);
+        el.innerHTML = list.map(([k, name, desc]) =>
+          `<button class="fx-card" type="button" ${attr}="${k}"><div class="fx-card-top"><span>${name}</span><span class="fx-badge">${k}</span></div><div class="fx-card-desc">${desc}</div></button>`
+        ).join('');
+        el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => fn(b.getAttribute(attr))));
       }
-      for (let i = trails.length - 1; i >= 0; i--) {
-        const t = trails[i]; t.life -= 0.04;
-        if (t.life <= 0) { trails.splice(i, 1); continue; }
-        cctx.beginPath(); cctx.arc(t.x, t.y, 3.2 * t.life, 0, Math.PI * 2);
-        cctx.fillStyle = accent; cctx.globalAlpha = t.life * 0.34; cctx.fill();
+      renderCards('pGrid', P_LIST, 'data-p', k => window.setBlogParticles && window.setBlogParticles(k));
+      renderCards('cGrid', C_LIST, 'data-c', k => window.setBlogCursor && window.setBlogCursor(k));
+      renderCards('kGrid', K_LIST, 'data-k', k => window.setBlogClickFx && window.setBlogClickFx(k));
+      renderCards('uGrid', U_LIST, 'data-u', k => window.toggleBlogUiFx && window.toggleBlogUiFx(k));
+
+      function syncFx() {
+        const pm = html.getAttribute('data-particles') || 'off';
+        const cm = html.getAttribute('data-cursor') || 'off';
+        const km = html.getAttribute('data-click') || 'off';
+        const ui = new Set((html.getAttribute('data-uifx') || '').split(',').filter(Boolean));
+        document.querySelectorAll('[data-p]').forEach(el => el.classList.toggle('on', el.getAttribute('data-p') === pm));
+        document.querySelectorAll('[data-c]').forEach(el => el.classList.toggle('on', el.getAttribute('data-c') === cm));
+        document.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('on', el.getAttribute('data-k') === km));
+        document.querySelectorAll('[data-u]').forEach(el => el.classList.toggle('on', ui.has(el.getAttribute('data-u'))));
       }
-      if (cm === 'ripple' && mouse.x > -500) {
-        ringPos.x += (mouse.x - ringPos.x) * 0.18; ringPos.y += (mouse.y - ringPos.y) * 0.18;
-        cctx.beginPath(); cctx.arc(ringPos.x, ringPos.y, 16, 0, Math.PI * 2);
-        cctx.strokeStyle = accent; cctx.globalAlpha = 0.38; cctx.lineWidth = 1.2; cctx.stroke();
-      }
-      for (let i = rings.length - 1; i >= 0; i--) {
-        const r = rings[i]; r.rad += 2.2; r.life -= 0.03;
-        if (r.life <= 0) { rings.splice(i, 1); continue; }
-        cctx.beginPath(); cctx.arc(r.x, r.y, r.rad, 0, Math.PI * 2);
-        cctx.strokeStyle = accent; cctx.globalAlpha = r.life * 0.35; cctx.lineWidth = 1.2; cctx.stroke();
-      }
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i]; b.x += b.vx; b.y += b.vy; b.vx *= 0.94; b.vy *= 0.94; b.life -= 0.028;
-        if (b.life <= 0) { bursts.splice(i, 1); continue; }
-        cctx.beginPath(); cctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
-        cctx.fillStyle = b.color === 'accent' ? accent : soft; cctx.globalAlpha = b.life * 0.45; cctx.fill();
-      }
-      if (glowEl) {
-        if (cm === 'glow' && mouse.x > -500) {
-          glow.x += (mouse.x - glow.x) * 0.14; glow.y += (mouse.y - glow.y) * 0.14;
-          glowEl.style.opacity = '1'; glowEl.style.transform = `translate3d(${glow.x - 160}px, ${glow.y - 160}px, 0)`;
-        } else { glowEl.style.opacity = '0'; }
-      }
-      ctx.globalAlpha = 1; cctx.globalAlpha = 1;
-      raf = requestAnimationFrame(step);
-    }
-    function start(reseed) {
-      resize();
-      const pm = html.getAttribute('data-particles');
-      if (reseed && pm !== 'off') seed(pm);
-      if (!raf && needsLoop()) raf = requestAnimationFrame(step);
-      if (!needsLoop()) { ctx.clearRect(0, 0, w, h); glowEl.style.opacity = '0'; }
-    }
-    pBtn.addEventListener('click', () => {
-      const next = pModes[(pModes.indexOf(html.getAttribute('data-particles')) + 1) % pModes.length];
-      html.setAttribute('data-particles', next); pBtn.textContent = pLabels[next]; start(true);
-    });
-    cBtn.addEventListener('click', () => {
-      const next = cModes[(cModes.indexOf(html.getAttribute('data-cursor')) + 1) % cModes.length];
-      html.setAttribute('data-cursor', next); cBtn.textContent = cLabels[next];
-      if (next !== 'glow') glowEl.style.opacity = '0';
-      start(false);
-    });
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', e => {
-      mouse.x = e.clientX; mouse.y = e.clientY;
-      pMouse.x = e.clientX; pMouse.y = e.clientY + window.scrollY - 48;
-      if (html.getAttribute('data-cursor') === 'trail') { trails.push({ x: e.clientX, y: e.clientY, life: 1 }); if (trails.length > 26) trails.shift(); }
-      if (!raf && needsLoop()) raf = requestAnimationFrame(step);
-    }, { passive: true });
-    window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; pMouse.x = -9999; pMouse.y = -9999; glowEl.style.opacity = '0'; });
-    window.addEventListener('click', e => {
-      const cm = html.getAttribute('data-cursor'), pm = html.getAttribute('data-particles');
-      if (cm === 'ripple') rings.push({ x: e.clientX, y: e.clientY, rad: 8, life: 1 });
-      if (cm !== 'off' || pm !== 'off') {
-        for (let k = 0; k < 10; k++) {
-          const ang = (Math.PI * 2 * k) / 10 + (Math.random() - 0.5) * 0.35, spd = 1.4 + Math.random() * 2.2;
-          bursts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 1.6, life: 1, color: k % 2 === 0 ? 'accent' : 'soft' });
-        }
-        if (!raf) raf = requestAnimationFrame(step);
-      }
-    }, { passive: true });
-    start(true);
+      document.getElementById('randBtn').addEventListener('click', () => window.randomizeBlogFx && window.randomizeBlogFx());
+      document.getElementById('resetBtn').addEventListener('click', () => window.resetAllBlogFx && window.resetAllBlogFx());
+      window.addEventListener('blog-fx-change', syncFx);
+      syncFx();
+    })();
   </script>
 </body>
 </html>

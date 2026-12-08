@@ -39,12 +39,32 @@
       <strong>6 · Garden 数字花园（非对称虚线笔记网格）</strong>
     </td>
   </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/retro-os.png" alt="7 · Retro OS 复古桌面窗口" width="100%" /><br />
+      <strong>7 · Retro OS 复古桌面窗口（Classic Mac / Poolsuite）</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/cyber-hud.png" alt="8 · Cyber HUD 赛博终端" width="100%" /><br />
+      <strong>8 · Cyber HUD 赛博终端（切角 FUI + 扫描线）</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/zine.png" alt="9 · Indie Zine 独立印刷志" width="100%" /><br />
+      <strong>9 · Indie Zine 独立印刷志（Risograph 撞色套印）</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/timeline.png" alt="10 · Timeline 编年史时间轴" width="100%" /><br />
+      <strong>10 · Timeline 编年史时间轴（纵轴里程碑日志）</strong>
+    </td>
+  </tr>
 </table>
 
 <details>
-  <summary><strong>点击展开：站内「风格」Tab（<code>/themes/</code>）实时切换、粒子开关与 AI 提示词面板</strong></summary>
+  <summary><strong>点击展开：独立「特效」Tab（<code>/effects/</code> · 32 种原生特效实验室）预览</strong></summary>
   <p align="center">
-    <img src="docs/previews/themes-switcher.png" alt="站内风格切换 Tab 页" width="100%" />
+    <img src="docs/previews/effects-lab.png" alt="特效实验室 32 种特效" width="100%" />
   </p>
 </details>
 
@@ -52,14 +72,22 @@
 
 ## 核心特性
 
-- **内置六套真实博客架构 + 在线切换 Tab（`/themes/`）**（拒绝纯换色套壳，真正改变导航形态、栏宽与信息密度）：
-  - `Editorial`（默认）：Craig Mod / Anthropic 暖纸独立刊物（Hero 头图 + 精选网格 + 归档）
-  - `Overreacted`：overreacted.io / stephango.com 纯文极简流（680px 无卡片、无封面、零噪音）
-  - `Sidebar`：brianlovin.com 左侧 240px 固定书房栏 + 右侧主内容流
-  - `Broadsheet`：gwern.net / 经典报纸头版（居中大写报头 + 双横线 + 零圆角两栏）
-  - `Index`：bearblog.dev / Changelog 高密度等宽索引表（悬浮整行反白高亮）
-  - `Garden`：maggieappleton.com 数字花园（非对称双列虚线笔记网格）
-  - 全部支持与深浅色自由组合（共 **12 种**体验），并内置 **可选背景粒子动效**（`off` / `dust` 微尘 / `constellation` 星轨连线，纯原生 Canvas，尊重 `prefers-reduced-motion`）。
+- **内置十套强个性博客架构 + 独立「风格」Tab（`/themes/`）**（拒绝换色套壳，真正重构页面骨架、导航形态与视觉人格）：
+  - `Editorial`（默认）：Craig Mod / Anthropic 暖纸独立刊物
+  - `Overreacted`：680px 无卡片、无封面纯文极简流
+  - `Sidebar`：左侧 240px 固定书房导航栏 + 右侧主内容流
+  - `Broadsheet`：居中大写报头 + 双横线 + 零圆角两栏铅印报刊
+  - `Index`：Bear Blog / Changelog 高密度等宽索引表（悬浮整行反白）
+  - `Garden`：Maggie Appleton 非对称虚线数字花园
+  - `Retro OS`：Classic Mac / Poolsuite 复古桌面窗口与点阵背景
+  - `Cyber HUD`：暗夜电光青切角科幻控制台与扫描线
+  - `Indie Zine`：Risograph 独立印刷志暖黄/玫红撞色套印
+  - `Timeline`：纵向发光编年史时间轴日志
+- **独立「特效」Tab（`/effects/` · 32 种零依赖原生特效）**（由 [`static/js/effects.js`](static/js/effects.js) 驱动，四类特效完全解耦、支持自由组合与 `hugo.toml` 一键导出）：
+  - **10 种背景环境粒子**（锚定顶部 Hero 随页滚动）：星轨连线、暖纸微尘、极客微雨、静谧飘雪、代码雨矩阵、夏夜萤火、落樱花瓣、轻盈气泡、流动正弦波、漂移极光
+  - **8 种鼠标跟随动效**（独立开关）：柔和光晕、流光尾迹、丝带轨迹、磁吸光环、极客准星（含坐标）、星尘洒落、卫星轨道、双圈雷达
+  - **6 种点击反馈交互**：微光散射、水波涟漪、重力烟花、纸屑礼炮、三圈声波、极客弹词
+  - **8 种页面与阅读增强（多选叠加）**：顶部阅读进度条、卡片 3D 微倾斜、Linear 卡片流光、首屏错峰渐显、终端闪烁光标、坐标点阵底纹、打字机副标题、导航微弹动效
 - **零外部主题依赖**：全站样式、交互与模板仅由 `layouts/` 下 6 个原生 Hugo 模板构成，无需 Node.js、Tailwind 或 Git Submodule。
 - **首页三层信息架构**：最新文章 Hero 卡片 + 跨主题「精选推荐」网格 + 吸顶毛玻璃分类筛选列表。
 - **两级专题分类体系**：通过 `data/category_groups.yaml` 将文章 `categories` 自由归组到宏观知识板块。
