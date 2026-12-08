@@ -343,10 +343,27 @@
 
     /* Table */
     .table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .table th, .table td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
-    .table th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .table th, .table td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .table th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
     .table tbody tr:hover { background: var(--surface-2); }
-    .pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--ink-2); }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table .col-nowrap { white-space: nowrap; width: 1%; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; font-family: var(--mono); font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--ink-2); }
+    .mode-tabs { display: inline-flex; gap: 6px; padding: 4px; border-radius: 10px; background: var(--soft); border: 1px solid var(--border); margin-bottom: 16px; }
+    .mode-tab { border: none; background: transparent; padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .mode-tab.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .adv-box { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .adv-box summary { font-size: 12.5px; color: var(--ink-3); cursor: pointer; user-select: none; font-weight: 500; }
+    .adv-box[open] summary { color: var(--ink-2); margin-bottom: 12px; }
+    .cover-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .cover-preset {
+      border: 1.5px solid var(--border); background: var(--surface-2); border-radius: 9px; padding: 5px;
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s;
+    }
+    .cover-preset:hover { border-color: var(--ink-3); transform: translateY(-1px); }
+    .cover-preset.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .cover-preset img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; display: block; border: 1px solid var(--border); }
+    .cover-preset span { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink); margin-top: 5px; padding: 0 2px; }
     .pill.pub { background: var(--green-soft); color: var(--green); }
     .pill.draft { background: var(--amber-soft); color: var(--amber); }
     .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -387,7 +404,7 @@
 <body>
   <!-- LOGIN -->
   <div class="login-wrap" id="loginView">
-    <form class="login-card" id="loginForm">
+    <form class="login-card" id="loginForm" novalidate>
       <div class="login-brand">
         <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
           <rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" />
@@ -397,9 +414,9 @@
         <span>Blog Studio<i>.</i></span>
       </div>
       <p class="login-sub">本地博客管理工作台 · 首次启动凭证见终端日志</p>
-      <div class="field"><label>管理员账号</label><input class="input" id="loginUser" value="admin" required /></div>
-      <div class="field"><label>登录密码</label><input class="input" id="loginPass" type="password" placeholder="输入管理员密码" required /></div>
-      <button class="btn accent" style="width:100%;padding:10px" type="submit">进入工作台</button>
+      <div class="field"><label>管理员账号</label><input class="input" id="loginUser" name="username" autocomplete="username" value="admin" /></div>
+      <div class="field"><label>登录密码</label><input class="input" id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="输入管理员密码" /></div>
+      <button class="btn accent" id="loginSubmitBtn" style="width:100%;padding:10px" type="submit">进入工作台</button>
       <div class="err-msg" id="loginErr"></div>
     </form>
   </div>
@@ -500,8 +517,41 @@
       <!-- TAB 2: EFFECTS -->
       <section id="tab-fx" class="hidden">
         <div class="page-head">
-          <div><h2>特效与外观</h2><p>点选组合后保存至 hugo.toml，再一键发布生效</p></div>
-          <button class="btn accent" id="saveFxBtn" type="button">保存配置到 hugo.toml</button>
+          <div><h2>特效与外观</h2><p>管理首页顶部背景封面图与 32 种原生动效，保存至 hugo.toml 后发布生效</p></div>
+          <div class="head-actions">
+            <button class="btn" id="saveFxBtn" type="button">仅保存配置</button>
+            <button class="btn accent" id="savePublishFxBtn" type="button">保存并立即上线</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>首页顶部 Hero 背景封面图</h3><span>底部自动渐隐融入暖纸背景 · 留空则关闭</span></div>
+          <div style="display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start">
+            <div style="position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--soft);display:flex;align-items:center;justify-content:center">
+              <img id="heroCoverPreview" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:none" />
+              <span id="heroCoverEmpty" style="font-size:12px;color:var(--ink-3)">未启用封面图</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input class="input" id="heroCoverInput" placeholder="/img/hero-cover.svg 或外部图片 URL（留空关闭）" style="flex:1;min-width:200px" />
+                <label class="btn" style="cursor:pointer">
+                  <span>上传本地图片</span>
+                  <input type="file" id="heroCoverFile" accept="image/*" style="display:none" />
+                </label>
+                <button class="btn ghost" id="clearHeroCoverBtn" type="button">关闭封面</button>
+              </div>
+              <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink-2)">
+                <label style="display:flex;align-items:center;gap:8px">
+                  <span>透明度 <code id="heroOpVal">0.55</code></span>
+                  <input type="range" id="heroOpInput" min="0.08" max="0.85" step="0.02" value="0.55" style="width:120px;accent-color:var(--accent)" />
+                </label>
+                <label style="display:flex;align-items:center;gap:8px">
+                  <span>柔和模糊 <code id="heroBlurVal">0px</code></span>
+                  <input type="range" id="heroBlurInput" min="0" max="8" step="1" value="0" style="width:100px;accent-color:var(--accent)" />
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="cover-presets" id="heroCoverPresets"></div>
         </div>
         <div class="panel"><div class="panel-head"><h3>站点结构风格</h3><span>单选 · 10 套独立布局架构</span></div><div class="fx-grid" id="fxStyle"></div></div>
         <div class="panel"><div class="panel-head"><h3>背景环境粒子</h3><span>单选 · 10 种 + 关闭</span></div><div class="fx-grid" id="fxParticles"></div></div>
@@ -514,7 +564,10 @@
       <section id="tab-protect" class="hidden">
         <div class="page-head">
           <div><h2>版权与防搬运保护</h2><p>覆盖复制限流、截图水印、零宽指纹与 AI Browser Agent 防护（共 9 项）</p></div>
-          <button class="btn accent" id="saveProtectBtn" type="button">保存防护策略</button>
+          <div class="head-actions">
+            <button class="btn" id="saveProtectBtn" type="button">仅保存策略</button>
+            <button class="btn accent" id="savePublishProtectBtn" type="button">保存并立即上线</button>
+          </div>
         </div>
         <div class="panel" id="protectPanel"></div>
       </section>
@@ -554,22 +607,44 @@
       <!-- TAB 5: PUBLISH -->
       <section id="tab-publish" class="hidden">
         <div class="page-head">
-          <div><h2>构建、发布与服务器配置</h2><p>可视化配置站点域名、SSH 目标主机、跳板机与远程目录（保存于本地 .studio-deploy.json，不入库）</p></div>
+          <div><h2>构建与发布</h2><p>支持标准 VPS / SSH 服务器部署，或 GitHub Pages / Cloudflare Pages / Vercel 等静态托管平台</p></div>
           <div class="head-actions">
-            <button class="btn" data-act="test-ssh" type="button">测试 SSH 连通性</button>
+            <button class="btn" id="testSshBtn" data-act="test-ssh" type="button">测试连接</button>
             <button class="btn accent" id="saveDeployBtn" type="button">保存发布配置</button>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h3>域名与服务器连接</h3><span>baseURL 同步写回 hugo.toml</span></div>
+          <div class="panel-head"><h3>发布方式与站点配置</h3><span>配置存于本地 .studio-deploy.json（不入库）</span></div>
+          <div class="mode-tabs" id="deployModeTabs">
+            <button class="mode-tab on" type="button" data-mode="ssh">自建服务器（SSH / VPS）</button>
+            <button class="mode-tab" type="button" data-mode="static">静态托管（GitHub / Cloudflare / Vercel）</button>
+          </div>
+
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-            <div class="field"><label>站点域名（baseURL）</label><input class="input" id="dBaseUrl" placeholder="https://blog.example.com/" /></div>
-            <div class="field"><label>目标服务器（SSH 别名或 user@ip）</label><input class="input" id="dSshHost" placeholder="root@1.2.3.4 或 ~/.ssh/config 别名" /></div>
-            <div class="field"><label>SSH 跳板机（可选，留空直连）</label><input class="input" id="dJumpHost" placeholder="跳板机 SSH 别名（可留空）" /></div>
-            <div class="field"><label>远程站点目录（Nginx root）</label><input class="input" id="dRemoteDir" placeholder="/var/www/blog.example.com" /></div>
-            <div class="field"><label>Nginx 访问日志路径（流量统计用）</label><input class="input" id="dNginxLog" placeholder="/var/log/nginx/*access*log*" /></div>
-            <div class="field"><label>Git 推送分支</label><input class="input" id="dGitBranch" placeholder="master / main" /></div>
+            <div class="field"><label>站点域名（baseURL，自动同步 hugo.toml）</label><input class="input" id="dBaseUrl" placeholder="https://blog.example.com/" /></div>
+            <div class="field"><label>Git 推送分支</label><input class="input" id="dGitBranch" placeholder="main / master" /></div>
+          </div>
+
+          <div id="sshConfigFields" style="margin-top:14px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+              <div class="field"><label>服务器地址（IP / 域名或 SSH 别名）</label><input class="input" id="dSshHost" placeholder="1.2.3.4 或 ~/.ssh/config 别名" /></div>
+              <div class="field"><label>用户名（可选）</label><input class="input" id="dSshUser" placeholder="root / ubuntu（别名可留空）" /></div>
+              <div class="field"><label>SSH 端口（可选）</label><input class="input" id="dSshPort" placeholder="默认 22" /></div>
+              <div class="field"><label>远程站点目录</label><input class="input" id="dRemoteDir" placeholder="/var/www/blog" /></div>
+            </div>
+            <details class="adv-box">
+              <summary>高级选项（私钥路径 / 跳板机 / Nginx 日志路径）</summary>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+                <div class="field"><label>SSH 私钥路径（可选）</label><input class="input" id="dSshKey" placeholder="默认 ~/.ssh/id_ed25519" /></div>
+                <div class="field"><label>SSH 跳板机（可选，留空直连）</label><input class="input" id="dJumpHost" placeholder="留空则直连目标服务器" /></div>
+                <div class="field"><label>Nginx 访问日志路径（流量统计用）</label><input class="input" id="dNginxLog" placeholder="/var/log/nginx/*access*log*" /></div>
+              </div>
+            </details>
+          </div>
+
+          <div id="staticModeHint" class="hidden" style="margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;color:var(--ink-2)">
+            静态托管模式无需配置服务器 SSH：点击下方「1. 本地构建 + 质检」确认无误后，执行「Git 提交并推送」即可触发 GitHub Pages / Cloudflare Pages / Vercel 自动构建上线。
           </div>
         </div>
 
@@ -577,9 +652,9 @@
           <div class="panel-head"><h3>发布流水线</h3><span>顺序或按需单步执行</span></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
             <button class="btn" data-act="build">1. 本地构建 + 质检</button>
-            <button class="btn accent" data-act="deploy-html">2. 快速上线（HTML/JS）</button>
-            <button class="btn" data-act="deploy-full">3. 全量上线（含图片）</button>
-            <button class="btn primary" data-act="git-push">4. Git 提交并推送</button>
+            <button class="btn accent ssh-only" data-act="deploy-html">2. 快速上线（HTML/JS）</button>
+            <button class="btn ssh-only" data-act="deploy-full">3. 全量上线（含图片）</button>
+            <button class="btn primary" data-act="git-push">Git 提交并推送</button>
           </div>
           <div class="terminal" id="actionLog">$ ready — 点击上方按钮开始执行...</div>
         </div>
@@ -673,10 +748,14 @@
       document.getElementById('navPostCount').textContent = ov.publishedCount;
       document.getElementById('dBaseUrl').value = dep.baseURL || '';
       document.getElementById('dSshHost').value = dep.sshHost || '';
+      document.getElementById('dSshUser').value = dep.sshUser || '';
+      document.getElementById('dSshPort').value = dep.sshPort || '';
+      document.getElementById('dSshKey').value = dep.sshKey || '';
       document.getElementById('dJumpHost').value = dep.jumpHost || '';
       document.getElementById('dRemoteDir').value = dep.remoteDir || '';
       document.getElementById('dNginxLog').value = dep.nginxLogGlob || '';
       document.getElementById('dGitBranch').value = dep.gitBranch || 'main';
+      setDeployMode(dep.deployMode || 'ssh');
       renderDash(ov);
       renderFx();
       renderProtect();
@@ -737,7 +816,66 @@
       el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.getAttribute('data-k'))));
     }
 
+    let DEPLOY_MODE = 'ssh';
+    function setDeployMode(mode) {
+      DEPLOY_MODE = mode === 'static' ? 'static' : 'ssh';
+      document.querySelectorAll('#deployModeTabs .mode-tab').forEach(b => b.classList.toggle('on', b.getAttribute('data-mode') === DEPLOY_MODE));
+      document.getElementById('sshConfigFields').classList.toggle('hidden', DEPLOY_MODE !== 'ssh');
+      document.getElementById('staticModeHint').classList.toggle('hidden', DEPLOY_MODE !== 'static');
+      document.getElementById('testSshBtn').classList.toggle('hidden', DEPLOY_MODE !== 'ssh');
+      document.querySelectorAll('.ssh-only').forEach(el => el.classList.toggle('hidden', DEPLOY_MODE !== 'ssh'));
+    }
+    document.querySelectorAll('#deployModeTabs .mode-tab').forEach(b => b.addEventListener('click', () => setDeployMode(b.getAttribute('data-mode'))));
+
+    const HERO_PRESETS = [
+      ['/img/hero-photo-mountain.jpg', '实景 · 晨雾松林'],
+      ['/img/hero-photo-courtyard.jpg', '实景 · 日光树影'],
+      ['/img/hero-photo-ocean.jpg', '实景 · 北欧暮海'],
+      ['/img/hero-photo-desk.jpg', '实景 · 午后书桌'],
+      ['/img/hero-photo-night.jpg', '实景 · 高原银河'],
+      ['/img/hero-topo.svg', '矢量 · 等高线'],
+      ['/img/hero-ink.svg', '矢量 · 和纸水墨'],
+      ['/img/hero-starfield.svg', '矢量 · 深空星图']
+    ];
+
+    function syncHeroCoverUI() {
+      const url = (CFG.heroCover || '').trim();
+      const op = Number(CFG.heroCoverOpacity ?? 0.55);
+      const blur = Number(CFG.heroCoverBlur ?? 0);
+      document.getElementById('heroCoverInput').value = url;
+      document.getElementById('heroOpInput').value = op;
+      document.getElementById('heroOpVal').textContent = op.toFixed(2);
+      document.getElementById('heroBlurInput').value = blur;
+      document.getElementById('heroBlurVal').textContent = blur + 'px';
+      const img = document.getElementById('heroCoverPreview');
+      const empty = document.getElementById('heroCoverEmpty');
+      if (url) {
+        img.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+        img.style.display = 'block';
+        img.style.opacity = Math.min(1, op + 0.25);
+        img.style.filter = blur > 0 ? `blur(${blur}px)` : '';
+        empty.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        empty.style.display = 'block';
+      }
+      const grid = document.getElementById('heroCoverPresets');
+      if (grid) {
+        grid.innerHTML = HERO_PRESETS.map(([p, label]) => `
+          <button class="cover-preset ${url === p ? 'on' : ''}" type="button" data-hp="${p}">
+            <img src="${p}" alt="${label}" loading="lazy" />
+            <span>${label}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          CFG.heroCover = b.getAttribute('data-hp');
+          syncHeroCoverUI();
+        }));
+      }
+    }
+
     function renderFx() {
+      syncHeroCoverUI();
       renderFxGroup('fxStyle', FX_META.style, CFG.style || 'editorial', k => { CFG.style = k; renderFx(); });
       renderFxGroup('fxParticles', FX_META.particles, CFG.particles, k => { CFG.particles = k; renderFx(); });
       renderFxGroup('fxCursor', FX_META.cursor, CFG.cursor, k => { CFG.cursor = k; renderFx(); });
@@ -789,18 +927,18 @@
       });
       document.getElementById('postsTbody').innerHTML = filtered.map(p => `
         <tr>
-          <td>
-            <div style="font-weight:600;color:var(--ink)">${p.title}</div>
-            <div style="font-size:11px;color:var(--ink-3);font-family:var(--mono)">${p.slug}</div>
+          <td style="min-width:260px">
+            <div style="font-weight:600;color:var(--ink);line-height:1.45">${p.title}</div>
+            <div style="font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-top:2px">${p.slug}</div>
           </td>
-          <td>
+          <td class="col-nowrap">
             <span class="pill ${p.draft ? 'draft' : 'pub'}"><span class="dot"></span>${p.draft ? '草稿' : '已发布'}</span>
             ${p.featured ? '<span class="pill" style="margin-left:4px">精选</span>' : ''}
           </td>
-          <td>${p.category || '-'}</td>
-          <td style="font-family:var(--mono);color:var(--ink-2)">${p.words.toLocaleString()}</td>
-          <td style="font-family:var(--mono);color:var(--ink-3)">${p.date}</td>
-          <td style="text-align:right;white-space:nowrap">
+          <td class="col-nowrap" style="color:var(--ink-2)">${p.category || '-'}</td>
+          <td class="col-nowrap" style="font-family:var(--mono);color:var(--ink-2)">${p.words.toLocaleString()}</td>
+          <td class="col-nowrap" style="font-family:var(--mono);color:var(--ink-3)">${p.date}</td>
+          <td class="col-nowrap" style="text-align:right">
             <button class="btn sm" onclick="openEditor('${p.slug}')">编辑</button>
             <button class="btn sm" onclick="togglePost('${p.slug}', ${!p.draft}, null)">${p.draft ? '发布' : '转草稿'}</button>
             <button class="btn sm ghost" onclick="togglePost('${p.slug}', null, ${!p.featured})">${p.featured ? '取消精选' : '设精选'}</button>
@@ -839,14 +977,29 @@
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
       e.preventDefault();
-      document.getElementById('loginErr').textContent = '';
-      const res = await fetch('/api/auth/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: document.getElementById('loginUser').value, password: document.getElementById('loginPass').value })
-      });
-      const data = await res.json();
-      if (!res.ok) { document.getElementById('loginErr').textContent = data.error || '登录失败'; return; }
-      showApp(data.username);
+      const errEl = document.getElementById('loginErr');
+      const btn = document.getElementById('loginSubmitBtn');
+      errEl.textContent = '';
+      // Allow Chrome autofill to commit password value on first click before reading
+      await new Promise(r => requestAnimationFrame(r));
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      if (!username || !password) { errEl.textContent = '请输入账号和密码'; return; }
+      btn.disabled = true; btn.textContent = '登录中...';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent = data.error || '登录失败'; return; }
+        showApp(data.username);
+      } catch (err) {
+        errEl.textContent = '连接本地服务失败，请确认 Studio 正在运行';
+      } finally {
+        btn.disabled = false; btn.textContent = '进入工作台';
+      }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -854,34 +1007,103 @@
       showLogin();
     });
 
-    document.getElementById('saveFxBtn').addEventListener('click', async () => {
-      await api('/api/config', { method: 'POST', body: JSON.stringify({ style: CFG.style || 'editorial', particles: CFG.particles, cursor: CFG.cursor, click: CFG.click, uifx: CFG.uifx }) });
-      toast('风格与特效配置已保存至 hugo.toml ✓');
+    document.getElementById('heroOpInput').addEventListener('input', e => {
+      CFG.heroCoverOpacity = Number(e.target.value);
+      document.getElementById('heroOpVal').textContent = CFG.heroCoverOpacity.toFixed(2);
+      document.getElementById('heroCoverPreview').style.opacity = Math.min(1, CFG.heroCoverOpacity + 0.25);
+    });
+    document.getElementById('heroBlurInput').addEventListener('input', e => {
+      CFG.heroCoverBlur = Number(e.target.value);
+      document.getElementById('heroBlurVal').textContent = CFG.heroCoverBlur + 'px';
+      document.getElementById('heroCoverPreview').style.filter = CFG.heroCoverBlur > 0 ? `blur(${CFG.heroCoverBlur}px)` : '';
+    });
+    document.getElementById('heroCoverInput').addEventListener('change', e => {
+      CFG.heroCover = e.target.value.trim();
+      syncHeroCoverUI();
+    });
+    document.getElementById('clearHeroCoverBtn').addEventListener('click', () => {
+      CFG.heroCover = '';
+      syncHeroCoverUI();
+    });
+    document.getElementById('heroCoverFile').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await api('/api/upload-hero-cover', { method: 'POST', body: JSON.stringify({ filename: f.name, dataUrl: reader.result }) });
+        if (res.ok) { CFG.heroCover = res.path; syncHeroCoverUI(); toast('封面图已上传并保存 ✓'); }
+      };
+      reader.readAsDataURL(f);
     });
 
-    document.getElementById('saveProtectBtn').addEventListener('click', async () => {
+    async function saveFxConfig() {
+      await api('/api/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          style: CFG.style || 'editorial',
+          particles: CFG.particles, cursor: CFG.cursor, click: CFG.click, uifx: CFG.uifx,
+          heroCover: document.getElementById('heroCoverInput').value.trim(),
+          heroCoverOpacity: Number(document.getElementById('heroOpInput').value),
+          heroCoverBlur: Number(document.getElementById('heroBlurInput').value)
+        })
+      });
+    }
+    async function saveProtectConfig() {
       const patch = {
         maxCopyChars: Number(document.getElementById('maxCopyInput').value) || 280,
         watermarkOpacity: Number(document.getElementById('wmOpInput').value) || 0.055
       };
       document.querySelectorAll('[data-pk]').forEach(el => { patch[el.getAttribute('data-pk')] = el.checked; });
       await api('/api/config', { method: 'POST', body: JSON.stringify(patch) });
+    }
+    async function quickPublish(btn) {
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '上线中...';
+      toast('正在编译并同步至线上服务器...');
+      try {
+        const res = await api('/api/action', { method: 'POST', body: JSON.stringify({ action: 'deploy-html' }) });
+        if (res.ok) toast('已保存并成功上线 ✓');
+        else toast('保存成功，但上线失败（请到构建与发布查看日志）');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
+    document.getElementById('saveFxBtn').addEventListener('click', async () => {
+      await saveFxConfig();
+      toast('封面与特效配置已保存至 hugo.toml ✓');
+    });
+    document.getElementById('savePublishFxBtn').addEventListener('click', async e => {
+      await saveFxConfig();
+      await quickPublish(e.currentTarget);
+    });
+
+    document.getElementById('saveProtectBtn').addEventListener('click', async () => {
+      await saveProtectConfig();
       toast('9 项版权与防搬运策略已保存 ✓');
+    });
+    document.getElementById('savePublishProtectBtn').addEventListener('click', async e => {
+      await saveProtectConfig();
+      await quickPublish(e.currentTarget);
     });
 
     document.getElementById('saveDeployBtn').addEventListener('click', async () => {
       await api('/api/deploy-config', {
         method: 'POST',
         body: JSON.stringify({
+          deployMode: DEPLOY_MODE,
           baseURL: document.getElementById('dBaseUrl').value,
           sshHost: document.getElementById('dSshHost').value,
+          sshUser: document.getElementById('dSshUser').value,
+          sshPort: document.getElementById('dSshPort').value,
+          sshKey: document.getElementById('dSshKey').value,
           jumpHost: document.getElementById('dJumpHost').value,
           remoteDir: document.getElementById('dRemoteDir').value,
           nginxLogGlob: document.getElementById('dNginxLog').value,
           gitBranch: document.getElementById('dGitBranch').value
         })
       });
-      toast('域名与服务器发布配置已保存 ✓');
+      toast('发布配置已保存 ✓');
     });
 
     document.getElementById('postSearch').addEventListener('input', renderPosts);

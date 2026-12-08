@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ibg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3efe7"/>
+      <stop offset="100%" stop-color="#faf8f5"/>
+    </linearGradient>
+    <linearGradient id="ink1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c3a37" stop-opacity="0.26"/>
+      <stop offset="70%" stop-color="#5e5a54" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#faf8f5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ink2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22211f" stop-opacity="0.30"/>
+      <stop offset="65%" stop-color="#4a4742" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#faf8f5" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="540" fill="url(#ibg)"/>
+  <!-- Subtle vermilion moon/seal -->
+  <circle cx="1260" cy="140" r="46" fill="#c85a32" fill-opacity="0.16"/>
+  <circle cx="1260" cy="140" r="34" fill="#c85a32" fill-opacity="0.22"/>
+  <!-- Minimalist sumi-e ink peaks -->
+  <path d="M-40 340 C 180 280, 320 140, 540 210 C 740 272, 860 110, 1120 195 C 1340 265, 1460 190, 1640 230 L 1640 540 L -40 540 Z" fill="url(#ink1)"/>
+  <path d="M-40 410 C 210 340, 380 265, 640 320 C 900 375, 1080 215, 1340 295 C 1470 335, 1550 295, 1640 315 L 1640 540 L -40 540 Z" fill="url(#ink2)"/>
+</svg>

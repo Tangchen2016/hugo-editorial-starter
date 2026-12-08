@@ -15,11 +15,31 @@ const BLOG_DIR = path.join(ROOT, 'content/blog');
 const AUTH_FILE = path.join(ROOT, '.studio-auth.json');
 const DEPLOY_FILE = path.join(ROOT, '.studio-deploy.json');
 const PORT = Number(process.env.STUDIO_PORT || 4321);
-const SESSION_SECRET = crypto.randomBytes(32).toString('hex');
-const SESSIONS = new Map();
+const REVOKED_TOKENS = new Set();
 
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 32).toString('hex');
+}
+
+function signSessionToken(auth) {
+  const exp = Date.now() + 30 * 24 * 3600 * 1000;
+  const payload = Buffer.from(JSON.stringify({ u: auth.username, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', auth.hash).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySessionToken(token, auth) {
+  if (!token || REVOKED_TOKENS.has(token)) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', auth.hash).update(payload).digest('base64url');
+  if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8'));
+    if (!data.exp || data.exp < Date.now() || data.u !== auth.username) return null;
+    return data.u;
+  } catch { return null; }
 }
 
 async function ensureAuthFile() {
@@ -36,16 +56,12 @@ async function ensureAuthFile() {
   }
 }
 
-function getSessionUser(req) {
+async function getSessionUser(req) {
   const cookie = req.headers.cookie || '';
   const m = cookie.match(/(?:^|;\s*)studio_sid=([^;]+)/);
   if (!m) return null;
-  const sess = SESSIONS.get(m[1]);
-  if (!sess || sess.exp < Date.now()) {
-    if (sess) SESSIONS.delete(m[1]);
-    return null;
-  }
-  return sess.username;
+  const { auth } = await ensureAuthFile();
+  return verifySessionToken(m[1], auth);
 }
 
 function sendJson(res, code, data) {
@@ -118,6 +134,9 @@ const PARAM_DEFAULTS = {
   cursor: 'glow',
   click: 'burst',
   uifx: 'progress,cardglow,gridbg,cursorblink',
+  heroCover: '/img/hero-photo-mountain.jpg',
+  heroCoverOpacity: 0.36,
+  heroCoverBlur: 0,
   protectCopy: true,
   maxCopyChars: 280,
   protectWatermark: true,
@@ -176,8 +195,12 @@ async function runCmd(cmd, timeout = 120000) {
 }
 
 const DEFAULT_DEPLOY = {
+  deployMode: 'ssh', // 'ssh' | 'static'
   baseURL: 'https://example.com/',
   sshHost: '',
+  sshPort: '',
+  sshUser: '',
+  sshKey: '',
   jumpHost: '',
   remoteDir: '/var/www/blog',
   nginxLogGlob: '/var/log/nginx/*access*log*',
@@ -199,8 +222,12 @@ async function readDeployConfig() {
 async function writeDeployConfig(patch) {
   const cur = await readDeployConfig();
   const next = {
+    deployMode: patch.deployMode === 'static' ? 'static' : 'ssh',
     baseURL: String(patch.baseURL || cur.baseURL).trim(),
     sshHost: String(patch.sshHost ?? cur.sshHost).trim(),
+    sshPort: String(patch.sshPort ?? cur.sshPort).trim(),
+    sshUser: String(patch.sshUser ?? cur.sshUser).trim(),
+    sshKey: String(patch.sshKey ?? cur.sshKey).trim(),
     jumpHost: String(patch.jumpHost ?? cur.jumpHost).trim(),
     remoteDir: String(patch.remoteDir || cur.remoteDir).trim(),
     nginxLogGlob: String(patch.nginxLogGlob || cur.nginxLogGlob).trim(),
@@ -216,9 +243,19 @@ async function writeDeployConfig(patch) {
   return next;
 }
 
-function sshFlags(d) {
-  const jump = d.jumpHost ? `-J ${d.jumpHost} ` : '';
-  return `${jump}-o ServerAliveInterval=15 -o ConnectTimeout=10`;
+function sshTarget(d) {
+  if (!d.sshHost) return '';
+  if (d.sshHost.includes('@') || !d.sshUser) return d.sshHost;
+  return `${d.sshUser}@${d.sshHost}`;
+}
+
+function sshFlags(d, forScp = false) {
+  const parts = [];
+  if (d.sshPort) parts.push(forScp ? `-P ${d.sshPort}` : `-p ${d.sshPort}`);
+  if (d.sshKey) parts.push(`-i ${d.sshKey}`);
+  if (d.jumpHost) parts.push(`-J ${d.jumpHost}`);
+  parts.push('-o ServerAliveInterval=15 -o ConnectTimeout=10');
+  return parts.join(' ');
 }
 
 async function fetchRemoteAnalytics() {
@@ -260,7 +297,7 @@ print(json.dumps({
     'daily': sorted(days.items())[-14:]
 }))
 PY`;
-  const r = await runCmd(`ssh ${sshFlags(d)} -o BatchMode=yes ${d.sshHost} "${py.replace(/"/g, '\\"')}"`, 20000);
+  const r = await runCmd(`ssh ${sshFlags(d)} -o BatchMode=yes ${sshTarget(d)} "${py.replace(/"/g, '\\"')}"`, 20000);
   if (!r.ok) return { ok: false, error: r.output };
   try {
     const lastLine = r.output.split('\n').filter(l => l.trim().startsWith('{')).pop();
@@ -278,10 +315,23 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
     }
+    if (req.method === 'GET' && url.pathname.startsWith('/img/')) {
+      const safeRel = path.normalize(url.pathname).replace(/^(\.\.(\/|\\|$))+/, '');
+      const imgPath = path.join(ROOT, 'static', safeRel);
+      try {
+        const buf = await fs.readFile(imgPath);
+        const ext = path.extname(imgPath).toLowerCase();
+        const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.svg' ? 'image/svg+xml' : 'image/jpeg';
+        res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-cache' });
+        return res.end(buf);
+      } catch {
+        res.writeHead(404); return res.end('Not Found');
+      }
+    }
 
     // Auth endpoints (public)
     if (req.method === 'GET' && url.pathname === '/api/auth/me') {
-      const user = getSessionUser(req);
+      const user = await getSessionUser(req);
       return sendJson(res, 200, { authenticated: Boolean(user), username: user });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/login') {
@@ -292,18 +342,17 @@ const server = http.createServer(async (req, res) => {
       if (username !== auth.username || expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
         return sendJson(res, 401, { ok: false, error: '账号或密码错误' });
       }
-      const sid = crypto.createHmac('sha256', SESSION_SECRET).update(crypto.randomBytes(24)).digest('hex');
-      SESSIONS.set(sid, { username: auth.username, exp: Date.now() + 7 * 24 * 3600 * 1000 });
+      const sid = signSessionToken(auth);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
-        'Set-Cookie': `studio_sid=${sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800`
+        'Set-Cookie': `studio_sid=${sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000`
       });
       return res.end(JSON.stringify({ ok: true, username: auth.username }));
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
       const cookie = req.headers.cookie || '';
       const m = cookie.match(/(?:^|;\s*)studio_sid=([^;]+)/);
-      if (m) SESSIONS.delete(m[1]);
+      if (m) REVOKED_TOKENS.add(m[1]);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
         'Set-Cookie': 'studio_sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
@@ -313,7 +362,7 @@ const server = http.createServer(async (req, res) => {
 
     // Protect all other /api/* routes
     if (url.pathname.startsWith('/api/')) {
-      const user = getSessionUser(req);
+      const user = await getSessionUser(req);
       if (!user) return sendJson(res, 401, { ok: false, error: '未登录，请先登录后台' });
     }
 
@@ -364,6 +413,19 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const saved = await writeParams(body);
       return sendJson(res, 200, { ok: true, config: saved });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/upload-hero-cover') {
+      const { filename, dataUrl } = await readBody(req);
+      const m = String(dataUrl || '').match(/^data:image\/(png|jpe?g|webp|svg\+xml);base64,(.+)$/i);
+      if (!m) return sendJson(res, 400, { ok: false, error: '仅支持 PNG / JPG / WebP / SVG 图片' });
+      const ext = m[1].toLowerCase().replace('jpeg', 'jpg').replace('svg+xml', 'svg');
+      const outDir = path.join(ROOT, 'static/img');
+      await fs.mkdir(outDir, { recursive: true });
+      const outName = `hero-cover.${ext}`;
+      await fs.writeFile(path.join(outDir, outName), Buffer.from(m[2], 'base64'));
+      const saved = await writeParams({ heroCover: `/img/${outName}` });
+      return sendJson(res, 200, { ok: true, path: `/img/${outName}`, config: saved });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/deploy-config') {
@@ -432,30 +494,32 @@ PY`);
         return sendJson(res, 200, r);
       }
       const d = await readDeployConfig();
-      const flags = sshFlags(d);
+      const flags = sshFlags(d, false);
+      const scpFlags = sshFlags(d, true);
+      const target = sshTarget(d);
       if (action === 'test-ssh') {
-        if (!d.sshHost) return sendJson(res, 200, { ok: false, output: '请先填写目标服务器 SSH 别名或地址' });
-        const r = await runCmd(`ssh ${flags} -o BatchMode=yes ${d.sshHost} 'echo "SSH_CONNECTED_OK: $(hostname) | $(uname -sr)" && ls -ld ${d.remoteDir}'`, 20000);
+        if (!target) return sendJson(res, 200, { ok: false, output: '请先填写服务器地址（IP / 域名或 SSH 别名）' });
+        const r = await runCmd(`ssh ${flags} -o BatchMode=yes ${target} 'echo "SSH_CONNECTED_OK: $(hostname) | $(uname -sr)" && ls -ld ${d.remoteDir}'`, 20000);
         return sendJson(res, 200, r);
       }
       if (action === 'deploy-html') {
-        if (!d.sshHost || !d.remoteDir) return sendJson(res, 200, { ok: false, output: '请先配置目标服务器与远程目录' });
+        if (!target || !d.remoteDir) return sendJson(res, 200, { ok: false, output: '请先配置服务器地址与远程目录' });
         const r = await runCmd(`set -e
 hugo --minify --cleanDestinationDir
-COPYFILE_DISABLE=1 tar --exclude='*.jpg' -czf /tmp/studio-html.tar.gz -C public .
-scp ${flags} /tmp/studio-html.tar.gz ${d.sshHost}:/tmp/studio-html.tar.gz
+COPYFILE_DISABLE=1 tar --exclude='blog/*/*.jpg' -czf /tmp/studio-html.tar.gz -C public .
+scp ${scpFlags} /tmp/studio-html.tar.gz ${target}:/tmp/studio-html.tar.gz
 rm -f /tmp/studio-html.tar.gz
-ssh ${flags} ${d.sshHost} 'set -e; mkdir -p ${d.remoteDir}; tar -xzf /tmp/studio-html.tar.gz -C ${d.remoteDir}; rm -f /tmp/studio-html.tar.gz; echo "DEPLOY_HTML_OK"'`);
+ssh ${flags} ${target} 'set -e; mkdir -p ${d.remoteDir}; tar -xzf /tmp/studio-html.tar.gz -C ${d.remoteDir}; rm -f /tmp/studio-html.tar.gz; echo "DEPLOY_HTML_OK"'`);
         return sendJson(res, 200, r);
       }
       if (action === 'deploy-full') {
-        if (!d.sshHost || !d.remoteDir) return sendJson(res, 200, { ok: false, output: '请先配置目标服务器与远程目录' });
+        if (!target || !d.remoteDir) return sendJson(res, 200, { ok: false, output: '请先配置服务器地址与远程目录' });
         const r = await runCmd(`set -e
 hugo --minify --cleanDestinationDir
 COPYFILE_DISABLE=1 tar -czf /tmp/studio-full.tar.gz -C public .
-scp ${flags} /tmp/studio-full.tar.gz ${d.sshHost}:/tmp/studio-full.tar.gz
+scp ${scpFlags} /tmp/studio-full.tar.gz ${target}:/tmp/studio-full.tar.gz
 rm -f /tmp/studio-full.tar.gz
-ssh ${flags} ${d.sshHost} 'set -e; mkdir -p ${d.remoteDir}; rm -rf ${d.remoteDir}/*; tar -xzf /tmp/studio-full.tar.gz -C ${d.remoteDir}; rm -f /tmp/studio-full.tar.gz; echo "DEPLOY_FULL_OK"'`, 180000);
+ssh ${flags} ${target} 'set -e; mkdir -p ${d.remoteDir}; rm -rf ${d.remoteDir}/*; tar -xzf /tmp/studio-full.tar.gz -C ${d.remoteDir}; rm -f /tmp/studio-full.tar.gz; echo "DEPLOY_FULL_OK"'`, 180000);
         return sendJson(res, 200, r);
       }
       if (action === 'git-push') {

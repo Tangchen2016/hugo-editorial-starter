@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="tbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f1ea"/>
+      <stop offset="100%" stop-color="#ebe4d8"/>
+    </linearGradient>
+    <radialGradient id="tglow" cx="72%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#b85d38" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f5f1ea" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="540" fill="url(#tbg)"/>
+  <rect width="1600" height="540" fill="url(#tglow)"/>
+  <!-- Swiss Topographic Contour Lines -->
+  <g fill="none" stroke="#8f8373" stroke-width="1.15">
+    <path d="M-40 420 C 220 350, 420 120, 740 160 C 1020 195, 1180 60, 1640 140" stroke-opacity="0.26"/>
+    <path d="M-40 370 C 250 300, 450 85, 760 125 C 1040 160, 1210 35, 1640 105" stroke-opacity="0.22"/>
+    <path d="M-40 315 C 280 245, 480 55, 780 92 C 1060 128, 1240 12, 1640 72" stroke-opacity="0.18"/>
+    <path d="M-40 470 C 200 400, 400 165, 725 202 C 1005 235, 1160 105, 1640 185" stroke-opacity="0.30" stroke="#b85d38"/>
+    <path d="M-40 520 C 190 450, 385 215, 710 248 C 990 278, 1140 155, 1640 235" stroke-opacity="0.22"/>
+    <path d="M60 560 C 260 490, 420 280, 720 305 C 990 328, 1145 215, 1640 295" stroke-opacity="0.18"/>
+    <ellipse cx="1160" cy="210" rx="220" ry="92" stroke-opacity="0.22" stroke="#b85d38"/>
+    <ellipse cx="1160" cy="210" rx="150" ry="60" stroke-opacity="0.25" stroke="#b85d38"/>
+    <ellipse cx="1160" cy="210" rx="82" ry="30" stroke-opacity="0.30" stroke="#b85d38"/>
+    <ellipse cx="320" cy="190" rx="180" ry="74" stroke-opacity="0.18"/>
+    <ellipse cx="320" cy="190" rx="110" ry="44" stroke-opacity="0.22"/>
+  </g>
+  <!-- Subtle cartographic crosshairs -->
+  <g stroke="#b85d38" stroke-opacity="0.32" stroke-width="1">
+    <path d="M1152 210 H1168 M1160 202 V218"/>
+    <path d="M312 190 H328 M320 182 V198"/>
+  </g>
+</svg>

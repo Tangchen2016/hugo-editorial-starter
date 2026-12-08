@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3eee6"/>
+      <stop offset="55%" stop-color="#f8f4ed"/>
+      <stop offset="100%" stop-color="#e8e0d4"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d27a4d" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#e6b292" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#faf8f5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c756b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7c756b" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="540" fill="url(#bg)"/>
+  <!-- Diagonal morning window light beams -->
+  <polygon points="880,0 1120,0 760,540 520,540" fill="url(#beam)"/>
+  <polygon points="1180,0 1340,0 980,540 820,540" fill="url(#beam)" opacity="0.75"/>
+  <polygon points="1400,0 1520,0 1160,540 1040,540" fill="url(#beam)" opacity="0.5"/>
+  <!-- Minimalist concrete architectural planes -->
+  <polygon points="0,0 440,0 320,540 0,540" fill="url(#wall)" opacity="0.55"/>
+  <line x1="440" y1="0" x2="320" y2="540" stroke="#9e9589" stroke-opacity="0.2" stroke-width="1"/>
+  <rect x="1040" y="90" width="380" height="240" fill="none" stroke="#b85d38" stroke-opacity="0.14" stroke-width="1.2"/>
+  <line x1="0" y1="330" x2="1600" y2="330" stroke="#8a8175" stroke-opacity="0.12" stroke-width="1"/>
+  <circle cx="1040" cy="330" r="4" fill="#b85d38" fill-opacity="0.35"/>
+</svg>
