@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-style="editorial" data-particles="constellation">
+<html lang="zh-CN" data-theme="light" data-style="editorial" data-particles="constellation" data-cursor="glow">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +28,12 @@
     }
 
     #bgParticles {
-      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+      position: absolute; top: 48px; left: 0; width: 100%; height: 480px; pointer-events: none; z-index: 0;
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);
+    }
+    #cursorCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50;
     }
     #cursorGlow {
       position: fixed; top: 0; left: 0; width: 320px; height: 320px; border-radius: 50%;
@@ -184,6 +189,7 @@
 <body>
   <div id="cursorGlow" aria-hidden="true"></div>
   <canvas id="bgParticles" aria-hidden="true"></canvas>
+  <canvas id="cursorCanvas" aria-hidden="true"></canvas>
 
   <div class="switcher">
     <button class="sw-btn active" data-s="editorial">1 · 独立刊物</button>
@@ -194,6 +200,7 @@
     <button class="sw-btn" data-s="garden">6 · 数字花园</button>
     <span class="sw-sep"></span>
     <button class="sw-btn" id="pBtn">粒子：星轨</button>
+    <button class="sw-btn" id="cBtn">鼠标：光晕</button>
     <button class="sw-btn" id="modeBtn">深色</button>
   </div>
 
@@ -296,8 +303,11 @@
     const html = document.documentElement;
     const modeBtn = document.getElementById('modeBtn');
     const pBtn = document.getElementById('pBtn');
-    const pModes = ['dust', 'constellation', 'off'];
-    const pLabels = { dust: '粒子：微尘', constellation: '粒子：星轨', off: '粒子：关闭' };
+    const cBtn = document.getElementById('cBtn');
+    const pModes = ['constellation', 'dust', 'rain', 'off'];
+    const pLabels = { constellation: '粒子：星轨', dust: '粒子：微尘', rain: '粒子：微雨', off: '粒子：关闭' };
+    const cModes = ['glow', 'trail', 'ripple', 'off'];
+    const cLabels = { glow: '鼠标：光晕', trail: '鼠标：尾迹', ripple: '鼠标：涟漪', off: '鼠标：关闭' };
 
     document.querySelectorAll('[data-s]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -311,103 +321,147 @@
       modeBtn.textContent = next === 'dark' ? '浅色' : '深色';
     });
 
-    /* Lightweight Canvas Particles */
+    /* Independent Soft Particles + Multi-Mode Cursor FX */
     const canvas = document.getElementById('bgParticles');
+    const cCanvas = document.getElementById('cursorCanvas');
     const glowEl = document.getElementById('cursorGlow');
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, nodes = [], bursts = [], mouse = { x: -9999, y: -9999 }, glow = { x: -999, y: -999 }, raf = null;
+    const cctx = cCanvas.getContext('2d');
+    let w = 0, h = 480, vh = 0, nodes = [], trails = [], rings = [], bursts = [], mouse = { x: -9999, y: -9999 }, pMouse = { x: -9999, y: -9999 }, glow = { x: -999, y: -999 }, ringPos = { x: -999, y: -999 }, raf = null;
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      w = window.innerWidth; h = 480; vh = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cCanvas.width = w * dpr; cCanvas.height = vh * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function seed(mode) {
-      const n = mode === 'constellation' ? 74 : 52;
+      const n = mode === 'rain' ? 48 : mode === 'constellation' ? 60 : 44;
       nodes = Array.from({ length: n }, () => ({
         x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
-        r: 1.6 + Math.random() * 1.5, a: 0.34 + Math.random() * 0.28
+        vx: mode === 'rain' ? 0 : (Math.random() - 0.5) * 0.36,
+        vy: mode === 'rain' ? 1.2 + Math.random() * 1.4 : (Math.random() - 0.5) * 0.36,
+        r: mode === 'rain' ? 10 + Math.random() * 14 : 1.2 + Math.random() * 1.2,
+        a: 0.16 + Math.random() * 0.16
       }));
     }
+    function needsLoop() {
+      return html.getAttribute('data-particles') !== 'off' || html.getAttribute('data-cursor') !== 'off' || bursts.length || trails.length || rings.length;
+    }
     function step() {
-      const mode = html.getAttribute('data-particles');
-      if (mode === 'off') { ctx.clearRect(0, 0, w, h); raf = null; return; }
+      if (!needsLoop()) { ctx.clearRect(0, 0, w, h); cctx.clearRect(0, 0, w, vh); raf = null; return; }
       ctx.clearRect(0, 0, w, h);
+      cctx.clearRect(0, 0, w, vh);
+      const pm = html.getAttribute('data-particles');
+      const cm = html.getAttribute('data-cursor');
       const cs = getComputedStyle(html);
-      const ink = cs.getPropertyValue('--ink').trim() || '#1a1917';
+      const soft = cs.getPropertyValue('--ink-3').trim() || '#837e73';
       const accent = cs.getPropertyValue('--accent').trim() || '#c85a32';
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const dx = n.x - mouse.x, dy = n.y - mouse.y, d2 = dx * dx + dy * dy;
-        if (d2 < 32400 && d2 > 1) {
-          const dist = Math.sqrt(d2);
-          const f = (180 - dist) / 180 * 0.055;
-          n.vx += (dx / dist) * f; n.vy += (dy / dist) * f;
-          if (mode === 'constellation') {
-            ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(n.x, n.y);
-            ctx.strokeStyle = accent; ctx.globalAlpha = (1 - dist / 180) * 0.42; ctx.lineWidth = 1.05; ctx.stroke();
+
+      if (pm !== 'off') {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (pm === 'rain') {
+            n.y += n.vy; if (n.y - n.r > h) { n.y = -n.r; n.x = Math.random() * w; }
+            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(n.x, n.y + n.r);
+            ctx.strokeStyle = (i % 5 === 0) ? accent : soft; ctx.globalAlpha = n.a * 0.85; ctx.lineWidth = 1; ctx.stroke();
+            continue;
           }
-        }
-        n.vx *= 0.99; n.vy *= 0.99;
-        if (Math.hypot(n.vx, n.vy) < 0.16) { n.vx += (Math.random() - 0.5) * 0.04; n.vy += (Math.random() - 0.5) * 0.04; }
-        n.x += n.vx; n.y += n.vy;
-        if (n.x < 0) n.x = w; if (n.x > w) n.x = 0;
-        if (n.y < 0) n.y = h; if (n.y > h) n.y = 0;
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = (i % 4 === 0) ? accent : ink; ctx.globalAlpha = n.a; ctx.fill();
-        if (mode === 'constellation') {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const m = nodes[j], dist = Math.hypot(n.x - m.x, n.y - m.y);
-            if (dist < 145) {
-              ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
-              ctx.strokeStyle = (i % 4 === 0 && j % 4 === 0) ? accent : ink; ctx.globalAlpha = (1 - dist / 145) * 0.22; ctx.lineWidth = 0.85; ctx.stroke();
+          const dx = n.x - pMouse.x, dy = n.y - pMouse.y, d2 = dx * dx + dy * dy;
+          if (d2 < 25600 && d2 > 1) {
+            const dist = Math.sqrt(d2), f = (160 - dist) / 160 * 0.04;
+            n.vx += (dx / dist) * f; n.vy += (dy / dist) * f;
+            if (pm === 'constellation') {
+              ctx.beginPath(); ctx.moveTo(pMouse.x, pMouse.y); ctx.lineTo(n.x, n.y);
+              ctx.strokeStyle = accent; ctx.globalAlpha = (1 - dist / 160) * 0.22; ctx.lineWidth = 0.8; ctx.stroke();
+            }
+          }
+          n.vx *= 0.99; n.vy *= 0.99;
+          if (Math.hypot(n.vx, n.vy) < 0.14) { n.vx += (Math.random() - 0.5) * 0.03; n.vy += (Math.random() - 0.5) * 0.03; }
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < 0) n.x = w; if (n.x > w) n.x = 0;
+          if (n.y < 0) n.y = h; if (n.y > h) n.y = 0;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = (i % 4 === 0) ? accent : soft; ctx.globalAlpha = n.a; ctx.fill();
+          if (pm === 'constellation') {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j], dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 132) {
+                ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = (i % 4 === 0 && j % 4 === 0) ? accent : soft; ctx.globalAlpha = (1 - dist / 132) * 0.11; ctx.lineWidth = 0.65; ctx.stroke();
+              }
             }
           }
         }
       }
+      for (let i = trails.length - 1; i >= 0; i--) {
+        const t = trails[i]; t.life -= 0.04;
+        if (t.life <= 0) { trails.splice(i, 1); continue; }
+        cctx.beginPath(); cctx.arc(t.x, t.y, 3.2 * t.life, 0, Math.PI * 2);
+        cctx.fillStyle = accent; cctx.globalAlpha = t.life * 0.34; cctx.fill();
+      }
+      if (cm === 'ripple' && mouse.x > -500) {
+        ringPos.x += (mouse.x - ringPos.x) * 0.18; ringPos.y += (mouse.y - ringPos.y) * 0.18;
+        cctx.beginPath(); cctx.arc(ringPos.x, ringPos.y, 16, 0, Math.PI * 2);
+        cctx.strokeStyle = accent; cctx.globalAlpha = 0.38; cctx.lineWidth = 1.2; cctx.stroke();
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]; r.rad += 2.2; r.life -= 0.03;
+        if (r.life <= 0) { rings.splice(i, 1); continue; }
+        cctx.beginPath(); cctx.arc(r.x, r.y, r.rad, 0, Math.PI * 2);
+        cctx.strokeStyle = accent; cctx.globalAlpha = r.life * 0.35; cctx.lineWidth = 1.2; cctx.stroke();
+      }
       for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.x += b.vx; b.y += b.vy; b.vx *= 0.94; b.vy *= 0.94; b.life -= 0.026;
+        const b = bursts[i]; b.x += b.vx; b.y += b.vy; b.vx *= 0.94; b.vy *= 0.94; b.life -= 0.028;
         if (b.life <= 0) { bursts.splice(i, 1); continue; }
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
-        ctx.fillStyle = b.color === 'accent' ? accent : ink; ctx.globalAlpha = b.life * 0.78; ctx.fill();
+        cctx.beginPath(); cctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+        cctx.fillStyle = b.color === 'accent' ? accent : soft; cctx.globalAlpha = b.life * 0.45; cctx.fill();
       }
-      if (glowEl && mouse.x > -500) {
-        glow.x += (mouse.x - glow.x) * 0.14; glow.y += (mouse.y - glow.y) * 0.14;
-        glowEl.style.transform = `translate3d(${glow.x - 160}px, ${glow.y - 160}px, 0)`;
+      if (glowEl) {
+        if (cm === 'glow' && mouse.x > -500) {
+          glow.x += (mouse.x - glow.x) * 0.14; glow.y += (mouse.y - glow.y) * 0.14;
+          glowEl.style.opacity = '1'; glowEl.style.transform = `translate3d(${glow.x - 160}px, ${glow.y - 160}px, 0)`;
+        } else { glowEl.style.opacity = '0'; }
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1; cctx.globalAlpha = 1;
       raf = requestAnimationFrame(step);
     }
-    function start() {
-      if (raf) cancelAnimationFrame(raf);
-      const mode = html.getAttribute('data-particles');
-      if (mode === 'off') { ctx.clearRect(0, 0, w, h); if (glowEl) glowEl.style.opacity = '0'; return; }
-      resize(); seed(mode); raf = requestAnimationFrame(step);
+    function start(reseed) {
+      resize();
+      const pm = html.getAttribute('data-particles');
+      if (reseed && pm !== 'off') seed(pm);
+      if (!raf && needsLoop()) raf = requestAnimationFrame(step);
+      if (!needsLoop()) { ctx.clearRect(0, 0, w, h); glowEl.style.opacity = '0'; }
     }
     pBtn.addEventListener('click', () => {
-      const cur = html.getAttribute('data-particles');
-      const next = pModes[(pModes.indexOf(cur) + 1) % pModes.length];
-      html.setAttribute('data-particles', next);
-      pBtn.textContent = pLabels[next];
-      start();
+      const next = pModes[(pModes.indexOf(html.getAttribute('data-particles')) + 1) % pModes.length];
+      html.setAttribute('data-particles', next); pBtn.textContent = pLabels[next]; start(true);
+    });
+    cBtn.addEventListener('click', () => {
+      const next = cModes[(cModes.indexOf(html.getAttribute('data-cursor')) + 1) % cModes.length];
+      html.setAttribute('data-cursor', next); cBtn.textContent = cLabels[next];
+      if (next !== 'glow') glowEl.style.opacity = '0';
+      start(false);
     });
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', e => {
       mouse.x = e.clientX; mouse.y = e.clientY;
-      if (glowEl && html.getAttribute('data-particles') !== 'off') glowEl.style.opacity = '1';
+      pMouse.x = e.clientX; pMouse.y = e.clientY + window.scrollY - 48;
+      if (html.getAttribute('data-cursor') === 'trail') { trails.push({ x: e.clientX, y: e.clientY, life: 1 }); if (trails.length > 26) trails.shift(); }
+      if (!raf && needsLoop()) raf = requestAnimationFrame(step);
     }, { passive: true });
-    window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; if (glowEl) glowEl.style.opacity = '0'; });
+    window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; pMouse.x = -9999; pMouse.y = -9999; glowEl.style.opacity = '0'; });
     window.addEventListener('click', e => {
-      if (html.getAttribute('data-particles') === 'off') return;
-      for (let k = 0; k < 14; k++) {
-        const ang = (Math.PI * 2 * k) / 14 + (Math.random() - 0.5) * 0.35;
-        const spd = 1.6 + Math.random() * 2.8;
-        bursts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2.2 + Math.random() * 2.2, life: 1, color: k % 2 === 0 ? 'accent' : 'ink' });
+      const cm = html.getAttribute('data-cursor'), pm = html.getAttribute('data-particles');
+      if (cm === 'ripple') rings.push({ x: e.clientX, y: e.clientY, rad: 8, life: 1 });
+      if (cm !== 'off' || pm !== 'off') {
+        for (let k = 0; k < 10; k++) {
+          const ang = (Math.PI * 2 * k) / 10 + (Math.random() - 0.5) * 0.35, spd = 1.4 + Math.random() * 2.2;
+          bursts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 1.6, life: 1, color: k % 2 === 0 ? 'accent' : 'soft' });
+        }
+        if (!raf) raf = requestAnimationFrame(step);
       }
     }, { passive: true });
-    start();
+    start(true);
   </script>
 </body>
 </html>

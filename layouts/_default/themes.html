@@ -153,11 +153,21 @@
   </section>
 
   <div class="particle-bar">
-    <div class="particle-bar-info"><strong>✨ 背景粒子动效</strong>：纯原生 Canvas、跟随当前主题配色、自动响应鼠标轻拂与 <code>prefers-reduced-motion</code></div>
+    <div class="particle-bar-info"><strong>✨ 背景粒子</strong>：柔灰浅色系、不抢正文，支持 4 种模式</div>
     <div class="particle-btns">
       <button class="p-btn" type="button" data-particle="off">关闭</button>
-      <button class="p-btn" type="button" data-particle="dust">微尘粒子</button>
       <button class="p-btn" type="button" data-particle="constellation">星轨连线</button>
+      <button class="p-btn" type="button" data-particle="dust">浮动微尘</button>
+      <button class="p-btn" type="button" data-particle="rain">微光雨丝</button>
+    </div>
+  </div>
+  <div class="particle-bar" style="margin-top:10px">
+    <div class="particle-bar-info"><strong>🖱️ 鼠标跟随</strong>：独立开关，支持光晕 / 流光尾迹 / 光环涟漪</div>
+    <div class="particle-btns">
+      <button class="p-btn" type="button" data-cursor-pick="off">关闭</button>
+      <button class="p-btn" type="button" data-cursor-pick="glow">柔和光晕</button>
+      <button class="p-btn" type="button" data-cursor-pick="trail">流光尾迹</button>
+      <button class="p-btn" type="button" data-cursor-pick="ripple">光环涟漪</button>
     </div>
   </div>
 
@@ -308,8 +318,9 @@
     <h3>设为站点默认风格</h3>
     <p>在 <code>config/_default/hugo.toml</code> 中修改一行 <code>style</code> 参数，即可将任意一套架构设为整站默认：</p>
     <pre>[params]
-  style = "editorial"   # editorial | overreacted | sidebar | broadsheet | index | garden
-  particles = "dust"    # off | dust | constellation</pre>
+  style = "editorial"         # editorial | overreacted | sidebar | broadsheet | index | garden
+  particles = "constellation" # off | constellation | dust | rain
+  cursor = "glow"             # off | glow | trail | ripple</pre>
     <a class="style-foot-link" href="/">切换完成后回首页查看完整骨架变化 →</a>
   </section>
 
@@ -390,6 +401,21 @@
       });
       window.addEventListener('blog-particles-change', syncParticles);
       syncParticles();
+
+      function syncCursor() {
+        const cur = document.documentElement.getAttribute('data-cursor') || 'off';
+        document.querySelectorAll('[data-cursor-pick]').forEach(b => {
+          b.classList.toggle('on', b.getAttribute('data-cursor-pick') === cur);
+        });
+      }
+      document.querySelectorAll('[data-cursor-pick]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (typeof window.setBlogCursor === 'function') window.setBlogCursor(b.getAttribute('data-cursor-pick'));
+          syncCursor();
+        });
+      });
+      window.addEventListener('blog-cursor-change', syncCursor);
+      syncCursor();
     })();
   </script>
 {{ end }}
