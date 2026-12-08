@@ -417,6 +417,18 @@
       pointer-events: none;
       z-index: 0;
     }
+    #cursorGlow {
+      position: fixed;
+      top: 0; left: 0;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      transition: opacity 0.25s ease;
+    }
     .site-nav, .wrap, .site-footer { position: relative; z-index: 1; }
 
     a { color: inherit; text-decoration: none; }
@@ -2077,6 +2089,7 @@
   </style>
 </head>
 <body>
+  <div id="cursorGlow" aria-hidden="true"></div>
   <canvas id="bgParticles" aria-hidden="true"></canvas>
   <header class="site-nav">
     <a class="brand" href="/" aria-label="{{ .Site.Params.brand | default .Site.Title }} 首页">
@@ -2173,7 +2186,10 @@
         const ctx = canvas.getContext('2d');
         let rafId = null;
         let nodes = [];
+        let bursts = [];
         let mouse = { x: -9999, y: -9999 };
+        let glow = { x: -999, y: -999 };
+        const glowEl = document.getElementById('cursorGlow');
         let w = 0, h = 0;
 
         function resize() {
@@ -2186,14 +2202,14 @@
         }
 
         function seed(mode) {
-          const count = mode === 'constellation' ? Math.min(54, Math.floor((w * h) / 24000)) : Math.min(38, Math.floor((w * h) / 32000));
-          nodes = Array.from({ length: Math.max(18, count) }, () => ({
+          const count = mode === 'constellation' ? Math.min(80, Math.floor((w * h) / 16000)) : Math.min(60, Math.floor((w * h) / 21000));
+          nodes = Array.from({ length: Math.max(36, count) }, () => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            vx: (Math.random() - 0.5) * (mode === 'constellation' ? 0.35 : 0.22),
-            vy: (Math.random() - 0.5) * (mode === 'constellation' ? 0.35 : 0.22),
-            r: mode === 'constellation' ? 1.4 + Math.random() * 1.1 : 1.1 + Math.random() * 1.6,
-            a: 0.14 + Math.random() * 0.22
+            vx: (Math.random() - 0.5) * (mode === 'constellation' ? 0.45 : 0.32),
+            vy: (Math.random() - 0.5) * (mode === 'constellation' ? 0.45 : 0.32),
+            r: mode === 'constellation' ? 1.6 + Math.random() * 1.4 : 1.5 + Math.random() * 1.8,
+            a: 0.32 + Math.random() * 0.3
           }));
         }
 
@@ -2213,38 +2229,68 @@
             const n = nodes[i];
             const dx = n.x - mouse.x, dy = n.y - mouse.y;
             const d2 = dx * dx + dy * dy;
-            if (d2 < 14400 && d2 > 1) {
-              const f = (120 - Math.sqrt(d2)) / 120 * 0.035;
-              n.vx += (dx / Math.sqrt(d2)) * f;
-              n.vy += (dy / Math.sqrt(d2)) * f;
+            if (d2 < 32400 && d2 > 1) {
+              const dist = Math.sqrt(d2);
+              const f = (180 - dist) / 180 * 0.055;
+              n.vx += (dx / dist) * f;
+              n.vy += (dy / dist) * f;
+              if (mode === 'constellation') {
+                ctx.beginPath();
+                ctx.moveTo(mouse.x, mouse.y);
+                ctx.lineTo(n.x, n.y);
+                ctx.strokeStyle = accent;
+                ctx.globalAlpha = (1 - dist / 180) * 0.42;
+                ctx.lineWidth = 1.05;
+                ctx.stroke();
+              }
             }
-            n.vx *= 0.992; n.vy *= 0.992;
+            n.vx *= 0.99; n.vy *= 0.99;
+            if (Math.hypot(n.vx, n.vy) < 0.16) {
+              n.vx += (Math.random() - 0.5) * 0.04;
+              n.vy += (Math.random() - 0.5) * 0.04;
+            }
             n.x += n.vx; n.y += n.vy;
             if (n.x < 0) n.x = w; if (n.x > w) n.x = 0;
             if (n.y < 0) n.y = h; if (n.y > h) n.y = 0;
 
             ctx.beginPath();
             ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-            ctx.fillStyle = (i % 5 === 0) ? accent : ink;
+            ctx.fillStyle = (i % 4 === 0) ? accent : ink;
             ctx.globalAlpha = n.a;
             ctx.fill();
 
             if (mode === 'constellation') {
               for (let j = i + 1; j < nodes.length; j++) {
                 const m = nodes[j];
-                const lx = n.x - m.x, ly = n.y - m.y;
-                const dist = Math.hypot(lx, ly);
-                if (dist < 130) {
+                const dist = Math.hypot(n.x - m.x, n.y - m.y);
+                if (dist < 145) {
                   ctx.beginPath();
                   ctx.moveTo(n.x, n.y);
                   ctx.lineTo(m.x, m.y);
-                  ctx.strokeStyle = ink;
-                  ctx.globalAlpha = (1 - dist / 130) * 0.11;
-                  ctx.lineWidth = 0.7;
+                  ctx.strokeStyle = (i % 4 === 0 && j % 4 === 0) ? accent : ink;
+                  ctx.globalAlpha = (1 - dist / 145) * 0.22;
+                  ctx.lineWidth = 0.85;
                   ctx.stroke();
                 }
               }
             }
+          }
+          for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i];
+            b.x += b.vx; b.y += b.vy;
+            b.vx *= 0.94; b.vy *= 0.94;
+            b.life -= 0.026;
+            if (b.life <= 0) { bursts.splice(i, 1); continue; }
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+            ctx.fillStyle = b.color === 'accent' ? accent : ink;
+            ctx.globalAlpha = b.life * 0.78;
+            ctx.fill();
+          }
+          if (glowEl && mouse.x > -500) {
+            glow.x += (mouse.x - glow.x) * 0.14;
+            glow.y += (mouse.y - glow.y) * 0.14;
+            glowEl.style.transform = `translate3d(${glow.x - 160}px, ${glow.y - 160}px, 0)`;
           }
           ctx.globalAlpha = 1;
           rafId = requestAnimationFrame(step);
@@ -2254,7 +2300,7 @@
           const mode = html.getAttribute('data-particles') || 'off';
           if (rafId) cancelAnimationFrame(rafId);
           rafId = null;
-          if (mode === 'off') { ctx.clearRect(0, 0, w, h); return; }
+          if (mode === 'off') { ctx.clearRect(0, 0, w, h); if (glowEl) glowEl.style.opacity = '0'; return; }
           resize();
           seed(mode);
           rafId = requestAnimationFrame(step);
@@ -2269,8 +2315,28 @@
         };
 
         window.addEventListener('resize', () => { resize(); });
-        window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-        window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+        window.addEventListener('mousemove', e => {
+          mouse.x = e.clientX; mouse.y = e.clientY;
+          if (glowEl && (html.getAttribute('data-particles') || 'off') !== 'off') glowEl.style.opacity = '1';
+        }, { passive: true });
+        window.addEventListener('mouseleave', () => {
+          mouse.x = -9999; mouse.y = -9999;
+          if (glowEl) glowEl.style.opacity = '0';
+        });
+        window.addEventListener('click', e => {
+          if ((html.getAttribute('data-particles') || 'off') === 'off') return;
+          for (let k = 0; k < 14; k++) {
+            const ang = (Math.PI * 2 * k) / 14 + (Math.random() - 0.5) * 0.35;
+            const spd = 1.6 + Math.random() * 2.8;
+            bursts.push({
+              x: e.clientX, y: e.clientY,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              r: 2.2 + Math.random() * 2.2,
+              life: 1,
+              color: k % 2 === 0 ? 'accent' : 'ink'
+            });
+          }
+        }, { passive: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && !rafId) start(); });
         start();
       })();
