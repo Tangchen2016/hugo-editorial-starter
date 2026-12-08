@@ -14,7 +14,7 @@
     .themes-head p {
       font-size: 14.5px;
       color: var(--ink-2);
-      max-width: 60ch;
+      max-width: 62ch;
     }
     .style-grid {
       display: grid;
@@ -28,108 +28,53 @@
     .style-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       transition: border-color 0.18s ease, transform 0.18s ease;
     }
-    .style-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-    .style-card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .style-mockup {
-      border-radius: 10px;
-      padding: 14px;
-      height: 132px;
+    .style-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .style-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .wire {
+      border-radius: 8px;
+      height: 124px;
+      border: 1px solid rgba(0,0,0,0.1);
+      padding: 12px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      border: 1px solid rgba(0,0,0,0.08);
-      overflow: hidden;
+      gap: 8px;
     }
-    .m-editorial { background: #f6f4ee; color: #1a1917; }
-    .m-engineering { background: #ffffff; color: #0a0a0a; border-color: #e4e4e7; }
-    .m-minimal { background: #fcfcfb; color: #1c1c1e; border-color: #ecece8; }
-    .m-terminal { background: #0b0e0d; color: #e2f1ea; border-color: #23302b; }
-    .m-magazine { background: #ffffff; color: #111111; border-color: #111111; border-radius: 0; }
-    .m-nordic { background: #f2f5f9; color: #162032; border-color: #d8e2ee; }
-    .m-sepia { background: #f4ecd8; color: #2c2218; border-color: #d8c9a8; }
-    .m-brutalist { background: #fffdf5; color: #121212; border: 2px solid #121212; border-radius: 4px; box-shadow: 3px 3px 0 #121212; }
-    .m-forest { background: #f3f5f1; color: #18231c; border-color: #d5dfd1; }
-    .copy-prompt-btn {
-      padding: 6px 14px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .copy-prompt-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .prompt-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .prompt-pre {
-      white-space: pre-wrap;
-      word-break: break-word;
-      line-height: 1.6;
-      max-height: 280px;
-      overflow-y: auto;
-    }
-    .m-bar { display: flex; justify-content: space-between; align-items: center; }
-    .m-dot-row { display: flex; gap: 5px; align-items: center; }
-    .m-sw { width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); }
-    .m-pill { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 4px; opacity: 0.75; }
-    .m-lines { display: flex; flex-direction: column; gap: 7px; }
-    .m-h { height: 10px; border-radius: 4px; width: 72%; }
-    .m-p { height: 6px; border-radius: 3px; width: 92%; opacity: 0.35; }
-    .m-p.short { width: 58%; }
-    .m-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .m-box { height: 34px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.75); }
+    .w-ed { background: #f6f4ee; }
+    .w-ov { background: #ffffff; align-items: center; justify-content: center; gap: 10px; }
+    .w-sb { background: #fafafa; flex-direction: row; padding: 0; gap: 0; }
+    .w-br { background: #faf9f5; border-radius: 0; border-color: #111; }
+    .w-ix { background: #ffffff; justify-content: center; gap: 6px; }
+    .w-gd { background: #f7f6f1; }
     .style-meta h2 {
       font-family: var(--serif);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .style-tag {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 500;
-      padding: 2px 8px;
-      border-radius: 999px;
+      padding: 2px 7px;
+      border-radius: 4px;
       background: var(--soft);
       color: var(--ink-2);
     }
-    .style-meta p {
-      font-size: 13.5px;
-      color: var(--ink-2);
-      margin-top: 8px;
-      line-height: 1.65;
-    }
-    .style-actions {
-      margin-top: auto;
-      display: flex;
-      gap: 8px;
-    }
+    .style-meta p { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.62; }
+    .style-actions { margin-top: auto; }
     .style-btn {
-      flex: 1;
+      width: 100%;
       padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
@@ -141,358 +86,263 @@
       transition: all 0.15s ease;
     }
     .style-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .style-card.active .style-btn {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--bg);
-    }
+    .style-card.active .style-btn { background: var(--accent); border-color: var(--accent); color: var(--bg); }
     .style-config-box {
-      margin-top: 36px;
+      margin-top: 28px;
       padding: 22px 24px;
       border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
     }
-    .style-config-box h3 {
-      font-family: var(--serif);
-      font-size: 16px;
-      margin-bottom: 10px;
-    }
-    .style-config-box p {
-      font-size: 13.5px;
-      color: var(--ink-2);
-      margin-bottom: 12px;
-    }
+    .style-config-box h3 { font-family: var(--serif); font-size: 16px; margin-bottom: 8px; }
+    .style-config-box p { font-size: 13.5px; color: var(--ink-2); margin-bottom: 12px; }
     .style-config-box pre {
       background: var(--code-bg);
       color: var(--code-ink);
       padding: 14px 16px;
       border-radius: 8px;
       font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 12px;
       overflow-x: auto;
     }
-    .style-foot-link {
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--accent);
-      display: inline-block;
+    .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .copy-prompt-btn {
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
       font-weight: 600;
+      cursor: pointer;
     }
+    .copy-prompt-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .prompt-pre { white-space: pre-wrap; word-break: break-word; line-height: 1.62; max-height: 290px; overflow-y: auto; }
+    .style-foot-link { margin-top: 12px; font-size: 13px; color: var(--accent); display: inline-block; font-weight: 600; }
+    .particle-bar {
+      margin-top: 22px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .particle-bar-info { font-size: 13.5px; color: var(--ink-2); }
+    .particle-bar-info strong { color: var(--ink); }
+    .particle-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .p-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .p-btn.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
   </style>
 
   <section class="themes-head">
-    <h1>内置九套博客风格</h1>
-    <p>点击下方任意卡片即可实时切换整站视觉（自动记忆在浏览器中，并与右上角「深色 / 浅色」自由组合为 18 种体验）。也可以直接复制页面底部的 AI 提示词，让大模型为你生成独一无二的自定义风格。</p>
+    <h1>六套真实博客架构风格</h1>
+    <p>不是简单的「换色皮肤」——每一套都参考了真实口碑独立博客的<strong>版式骨架、导航形态与信息密度</strong>，并与深浅色自由组合为 12 种体验。切换后点回首页即可感受完整结构变化。</p>
   </section>
 
+  <div class="particle-bar">
+    <div class="particle-bar-info"><strong>✨ 背景粒子动效</strong>：纯原生 Canvas、跟随当前主题配色、自动响应鼠标轻拂与 <code>prefers-reduced-motion</code></div>
+    <div class="particle-btns">
+      <button class="p-btn" type="button" data-particle="off">关闭</button>
+      <button class="p-btn" type="button" data-particle="dust">微尘粒子</button>
+      <button class="p-btn" type="button" data-particle="constellation">星轨连线</button>
+    </div>
+  </div>
+
   <div class="style-grid" id="styleGrid">
+    <!-- 1. Editorial -->
     <article class="style-card" data-preset="editorial">
-      <div class="style-mockup m-editorial">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#f6f4ee"></span>
-            <span class="m-sw" style="background:#1a1917"></span>
-            <span class="m-sw" style="background:#c85a32"></span>
-          </div>
-          <span class="m-pill" style="background:#eee9de;color:#4a4740">Serif · 1040px</span>
+      <div class="wire w-ed">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #dfd9cc;padding-bottom:6px">
+          <span style="width:42px;height:6px;background:#1a1917;border-radius:2px"></span>
+          <span style="width:36px;height:6px;background:#c85a32;border-radius:2px"></span>
         </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#1a1917"></div>
-          <div class="m-p" style="background:#4a4740"></div>
+        <div style="height:36px;background:#fff;border:1px solid #dfd9cc;border-radius:5px;padding:6px;display:flex;justify-content:space-between;align-items:center">
+          <div style="width:58%;height:8px;background:#1a1917;border-radius:2px"></div>
+          <div style="width:28%;height:22px;background:#eee9de;border-radius:3px"></div>
         </div>
-        <div class="m-cards">
-          <div class="m-box"></div>
-          <div class="m-box" style="border-color:#c85a32"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1">
+          <div style="background:#fff;border:1px solid #dfd9cc;border-radius:4px"></div>
+          <div style="background:#fff;border:1px solid #dfd9cc;border-radius:4px"></div>
+          <div style="background:#fff;border:1px solid #dfd9cc;border-radius:4px"></div>
         </div>
       </div>
       <div class="style-meta">
-        <h2>Editorial · 暖纸纸媒风 <span class="style-tag">默认</span></h2>
-        <p>灵感来自 Anthropic Research 与独立印刷刊物：暖米纸底、炭墨衬线大标题、朱砂点缀、Hero 头图卡与跨主题精选网格。</p>
+        <h2>Editorial · 独立刊物 <span class="style-tag">默认</span></h2>
+        <p>参考 <em>Craig Mod / Anthropic Research</em>：暖纸底、Hero 头图卡 + 精选网格 + 归档列表，适合图文并茂的深度专栏。</p>
       </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="editorial">切换为暖纸纸媒风</button>
-      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="editorial">切换为独立刊物风</button></div>
     </article>
 
-    <article class="style-card" data-preset="engineering">
-      <div class="style-mockup m-engineering">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#ffffff"></span>
-            <span class="m-sw" style="background:#0a0a0a"></span>
-            <span class="m-sw" style="background:#0066ff"></span>
-          </div>
-          <span class="m-pill" style="background:#f4f4f5;color:#52525b">Sans · 980px</span>
+    <!-- 2. Overreacted -->
+    <article class="style-card" data-preset="overreacted">
+      <div class="wire w-ov">
+        <div style="width:62%;display:flex;flex-direction:column;gap:5px;border-bottom:1px solid #eee;padding-bottom:8px">
+          <div style="width:76%;height:9px;background:#111;border-radius:2px"></div>
+          <div style="width:100%;height:5px;background:#aaa;border-radius:2px"></div>
         </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#0a0a0a;width:62%"></div>
-          <div class="m-p" style="background:#52525b"></div>
+        <div style="width:62%;display:flex;flex-direction:column;gap:5px;border-bottom:1px solid #eee;padding-bottom:8px">
+          <div style="width:64%;height:9px;background:#111;border-radius:2px"></div>
+          <div style="width:90%;height:5px;background:#aaa;border-radius:2px"></div>
         </div>
-        <div class="m-cards">
-          <div class="m-box" style="border-radius:4px;border-color:#e4e4e7"></div>
-          <div class="m-box" style="border-radius:4px;border-color:#0066ff"></div>
+        <div style="width:62%;display:flex;flex-direction:column;gap:5px">
+          <div style="width:70%;height:9px;background:#d946ef;border-radius:2px"></div>
+          <div style="width:84%;height:5px;background:#aaa;border-radius:2px"></div>
         </div>
       </div>
       <div class="style-meta">
-        <h2>Engineering · 极简工程风 <span class="style-tag">Linear</span></h2>
-        <p>灵感来自 Vercel 与 Linear：高对比纯白/极黑画布、1px 精密分割线、紧凑几何无衬线粗体标题与克制电光蓝强调。</p>
+        <h2>Overreacted · 纯文流 <span class="style-tag">680px</span></h2>
+        <p>参考 <em>overreacted.io / stephango.com</em>：彻底移除所有卡片、封面与边框，仅留 680px 居中大字标题与纯净文字流。</p>
       </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="engineering">切换为极简工程风</button>
-      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="overreacted">切换为纯文极简流</button></div>
     </article>
 
-    <article class="style-card" data-preset="minimal">
-      <div class="style-mockup m-minimal">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#fcfcfb"></span>
-            <span class="m-sw" style="background:#1c1c1e"></span>
-            <span class="m-sw" style="background:#8e8e93"></span>
-          </div>
-          <span class="m-pill" style="background:#f2f2ef;color:#48484a">Single · 760px</span>
+    <!-- 3. Sidebar -->
+    <article class="style-card" data-preset="sidebar">
+      <div class="wire w-sb">
+        <div style="width:30%;background:#fff;border-right:1px solid #e4e4e7;padding:10px 8px;display:flex;flex-direction:column;gap:6px">
+          <div style="width:70%;height:7px;background:#141416;border-radius:2px;margin-bottom:4px"></div>
+          <div style="width:88%;height:6px;background:#e4e4e7;border-radius:3px"></div>
+          <div style="width:88%;height:6px;background:#2563eb;border-radius:3px"></div>
+          <div style="width:88%;height:6px;background:#e4e4e7;border-radius:3px"></div>
         </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#1c1c1e;width:54%"></div>
-          <div class="m-p" style="background:#48484a"></div>
-          <div class="m-p short" style="background:#8e8e93"></div>
-          <div class="m-p" style="background:#48484a"></div>
+        <div style="flex:1;padding:12px;display:flex;flex-direction:column;gap:8px">
+          <div style="width:55%;height:8px;background:#141416;border-radius:2px"></div>
+          <div style="height:26px;background:#fff;border:1px solid #e4e4e7;border-radius:5px"></div>
+          <div style="height:26px;background:#fff;border:1px solid #e4e4e7;border-radius:5px"></div>
         </div>
       </div>
       <div class="style-meta">
-        <h2>Minimal · 工程师主页风 <span class="style-tag">antfu</span></h2>
-        <p>灵感来自 antfu.me 与 Paco Coursey：极致克制的 760px 单栏纯文字流，自动隐藏封面与大卡片，回归纯粹写作列表。</p>
+        <h2>Sidebar · 左侧书房栏 <span class="style-tag">双栏</span></h2>
+        <p>参考 <em>brianlovin.com</em>：取消顶部水平导航，改为左侧 240px 固定书房导航栏 + 右侧主内容流，像个人数字工作台。</p>
       </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="minimal">切换为工程师主页风</button>
-      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="sidebar">切换为左侧书房栏</button></div>
     </article>
 
-    <article class="style-card" data-preset="terminal">
-      <div class="style-mockup m-terminal">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#0b0e0d;border-color:#374b43"></span>
-            <span class="m-sw" style="background:#e2f1ea"></span>
-            <span class="m-sw" style="background:#10b981"></span>
+    <!-- 4. Broadsheet -->
+    <article class="style-card" data-preset="broadsheet">
+      <div class="wire w-br">
+        <div style="text-align:center;border-top:2px solid #111;border-bottom:1px solid #111;padding:4px 0;font-family:Georgia,serif;font-size:11px;font-weight:700;letter-spacing:0.12em;color:#111">THE EDITORIAL</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;flex:1;border-top:1px solid #111">
+          <div style="border-right:1px solid #111;padding:6px 8px 0 0;display:flex;flex-direction:column;gap:5px">
+            <div style="height:7px;background:#111;width:85%"></div>
+            <div style="height:4px;background:#666;width:95%"></div>
+            <div style="height:4px;background:#666;width:70%"></div>
           </div>
-          <span class="m-pill" style="background:#18201d;color:#10b981">Mono · 3px</span>
-        </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#10b981;width:66%"></div>
-          <div class="m-p" style="background:#9db7ab"></div>
-        </div>
-        <div class="m-cards">
-          <div class="m-box" style="background:#111614;border-color:#23302b;border-radius:2px"></div>
-          <div class="m-box" style="background:#111614;border-color:#10b981;border-radius:2px"></div>
+          <div style="padding:6px 0 0 8px;display:flex;flex-direction:column;gap:5px">
+            <div style="height:7px;background:#7f1d1d;width:80%"></div>
+            <div style="height:4px;background:#666;width:95%"></div>
+            <div style="height:4px;background:#666;width:65%"></div>
+          </div>
         </div>
       </div>
       <div class="style-meta">
-        <h2>Terminal · 极客终端风 <span class="style-tag">Hacker</span></h2>
-        <p>全站等宽字体主导、直角细边框、命令行提示符装饰与翡翠绿强调色，硬核极客与系统底层笔记专属气质。</p>
+        <h2>Broadsheet · 铅印报刊 <span class="style-tag">无圆角</span></h2>
+        <p>参考 <em>gwern.net / 经典报纸头版</em>：居中大写报头 + 双横线报眉 + 零圆角两栏铅字分栏，纯黑白高对比印刷感。</p>
       </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="terminal">切换为极客终端风</button>
-      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="broadsheet">切换为铅印报刊风</button></div>
     </article>
 
-    <article class="style-card" data-preset="magazine">
-      <div class="style-mockup m-magazine">
-        <div class="m-bar" style="border-bottom:2px solid #111111;padding-bottom:6px">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#ffffff"></span>
-            <span class="m-sw" style="background:#111111"></span>
-            <span class="m-sw" style="background:#8b1e3f"></span>
-          </div>
-          <span class="m-pill" style="background:#f5f3f0;color:#111111">Swiss · 0px</span>
+    <!-- 5. Index -->
+    <article class="style-card" data-preset="index">
+      <div class="wire w-ix">
+        <div style="display:grid;grid-template-columns:34px 1fr 24px;gap:6px;border-bottom:1px dashed #d4d4d8;padding-bottom:6px">
+          <span style="height:5px;background:#a1a1aa"></span><span style="height:5px;background:#09090b"></span><span style="height:5px;background:#a1a1aa"></span>
         </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#111111;width:78%;border-radius:0"></div>
-          <div class="m-p" style="background:#3d3a36;border-radius:0"></div>
+        <div style="display:grid;grid-template-columns:34px 1fr 24px;gap:6px;background:#09090b;padding:5px 4px">
+          <span style="height:5px;background:#a1a1aa"></span><span style="height:5px;background:#ffffff"></span><span style="height:5px;background:#a1a1aa"></span>
         </div>
-        <div class="m-cards">
-          <div class="m-box" style="border-radius:0;border-color:#111111"></div>
-          <div class="m-box" style="border-radius:0;border-color:#8b1e3f"></div>
+        <div style="display:grid;grid-template-columns:34px 1fr 24px;gap:6px;border-bottom:1px dashed #d4d4d8;padding-bottom:6px">
+          <span style="height:5px;background:#a1a1aa"></span><span style="height:5px;background:#09090b;width:82%"></span><span style="height:5px;background:#a1a1aa"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:34px 1fr 24px;gap:6px">
+          <span style="height:5px;background:#a1a1aa"></span><span style="height:5px;background:#09090b;width:70%"></span><span style="height:5px;background:#a1a1aa"></span>
         </div>
       </div>
       <div class="style-meta">
-        <h2>Magazine · 瑞士刊物风 <span class="style-tag">Monocle</span></h2>
-        <p>零圆角锐利版式、2px 粗黑报纸双线分割与勃艮第酒红强调色，赋予深度评论与专栏强烈的纸媒编排感。</p>
+        <h2>Index · 高密度索引表 <span class="style-tag">Bear</span></h2>
+        <p>参考 <em>bearblog.dev / Unix 索引</em>：整页是一张等宽数据索引表，悬浮整行反白高亮，零多余装饰、直达内容。</p>
       </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="magazine">切换为瑞士刊物风</button>
-      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="index">切换为高密度索引表</button></div>
     </article>
 
-    <article class="style-card" data-preset="nordic">
-      <div class="style-mockup m-nordic">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#f2f5f9"></span>
-            <span class="m-sw" style="background:#162032"></span>
-            <span class="m-sw" style="background:#2563eb"></span>
+    <!-- 6. Garden -->
+    <article class="style-card" data-preset="garden">
+      <div class="wire w-gd">
+        <div style="border-bottom:1px dashed #b6b3a0;padding-bottom:5px;display:flex;justify-content:space-between">
+          <span style="width:48px;height:6px;background:#1f2622;border-radius:2px"></span>
+          <span style="width:28px;height:6px;background:#2f6f55;border-radius:2px"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;flex:1">
+          <div style="border:1px dashed #b6b3a0;border-radius:8px;background:#fcfcf8;padding:8px;display:flex;flex-direction:column;gap:5px">
+            <div style="width:72%;height:7px;background:#1f2622;border-radius:2px"></div>
+            <div style="width:92%;height:4px;background:#7d877f;border-radius:2px"></div>
           </div>
-          <span class="m-pill" style="background:#e6edf5;color:#2563eb">Nord · 16px</span>
-        </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#162032;width:68%"></div>
-          <div class="m-p" style="background:#41526b"></div>
-        </div>
-        <div class="m-cards">
-          <div class="m-box" style="border-radius:10px;border-color:#d8e2ee"></div>
-          <div class="m-box" style="border-radius:10px;border-color:#2563eb"></div>
+          <div style="border:1px dashed #2f6f55;border-radius:8px;background:#fcfcf8;padding:8px;display:flex;flex-direction:column;gap:5px">
+            <div style="width:65%;height:7px;background:#2f6f55;border-radius:2px"></div>
+            <div style="width:85%;height:4px;background:#7d877f;border-radius:2px"></div>
+          </div>
         </div>
       </div>
       <div class="style-meta">
-        <h2>Nordic · 北欧冷调风 <span class="style-tag">Nord</span></h2>
-        <p>柔和冰蓝灰纸底 / 极夜深蓝底、普鲁士蓝强调色与圆润大圆角，冷静理性、长时间阅读温和护眼。</p>
+        <h2>Garden · 数字花园 <span class="style-tag">笔记</span></h2>
+        <p>参考 <em>maggieappleton.com</em>：非对称 1.18:0.82 双列虚线笔记卡片 + 松绿点缀，告别规整千篇一律的 3 列网格。</p>
       </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="nordic">切换为北欧冷调风</button>
-      </div>
-    </article>
-
-    <article class="style-card" data-preset="sepia">
-      <div class="style-mockup m-sepia">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#f4ecd8"></span>
-            <span class="m-sw" style="background:#2c2218"></span>
-            <span class="m-sw" style="background:#9a3412"></span>
-          </div>
-          <span class="m-pill" style="background:#e9dec4;color:#594735">Book · Serif</span>
-        </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#2c2218;width:74%"></div>
-          <div class="m-p" style="background:#594735"></div>
-        </div>
-        <div class="m-cards">
-          <div class="m-box" style="background:#fbf6e9;border-color:#d8c9a8"></div>
-          <div class="m-box" style="background:#fbf6e9;border-color:#9a3412"></div>
-        </div>
-      </div>
-      <div class="style-meta">
-        <h2>Sepia · 古典书卷风 <span class="style-tag">Library</span></h2>
-        <p>复古羊皮纸底、赭褐墨色、全站古典衬线排版与双线书眉，适合深度长文、历史人文与沉浸式阅读。</p>
-      </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="sepia">切换为古典书卷风</button>
-      </div>
-    </article>
-
-    <article class="style-card" data-preset="brutalist">
-      <div class="style-mockup m-brutalist">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#fffdf5"></span>
-            <span class="m-sw" style="background:#121212"></span>
-            <span class="m-sw" style="background:#ff5500"></span>
-          </div>
-          <span class="m-pill" style="background:#fef08a;color:#121212;font-weight:700">Neo · 2px</span>
-        </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#121212;width:66%;border-radius:0"></div>
-          <div class="m-p" style="background:#2e2e2e;border-radius:0"></div>
-        </div>
-        <div class="m-cards">
-          <div class="m-box" style="border:2px solid #121212;border-radius:2px;box-shadow:2px 2px 0 #121212"></div>
-          <div class="m-box" style="border:2px solid #121212;border-radius:2px;box-shadow:2px 2px 0 #ff5500"></div>
-        </div>
-      </div>
-      <div class="style-meta">
-        <h2>Brutalist · 新粗野主义 <span class="style-tag">Bold</span></h2>
-        <p>2px 实体硬黑边框、硬偏移投影与高饱和电光橙强调色，独立设计工作室与个性开发者专属张力。</p>
-      </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="brutalist">切换为新粗野主义</button>
-      </div>
-    </article>
-
-    <article class="style-card" data-preset="forest">
-      <div class="style-mockup m-forest">
-        <div class="m-bar">
-          <div class="m-dot-row">
-            <span class="m-sw" style="background:#f3f5f1"></span>
-            <span class="m-sw" style="background:#18231c"></span>
-            <span class="m-sw" style="background:#2d6a4f"></span>
-          </div>
-          <span class="m-pill" style="background:#e5ebe2;color:#2d6a4f">Zen · 14px</span>
-        </div>
-        <div class="m-lines">
-          <div class="m-h" style="background:#18231c;width:70%"></div>
-          <div class="m-p" style="background:#425448"></div>
-        </div>
-        <div class="m-cards">
-          <div class="m-box" style="background:#fbfcf9;border-color:#d5dfd1"></div>
-          <div class="m-box" style="background:#fbfcf9;border-color:#2d6a4f"></div>
-        </div>
-      </div>
-      <div class="style-meta">
-        <h2>Forest · 京都松烟风 <span class="style-tag">MUJI</span></h2>
-        <p>淡宣纸绿灰底、深夜松林暗色与松烟墨绿点缀，自然克制、静谧温和，像一本日式独立生活技术志。</p>
-      </div>
-      <div class="style-actions">
-        <button class="style-btn" type="button" data-pick="forest">切换为京都松烟风</button>
-      </div>
+      <div class="style-actions"><button class="style-btn" type="button" data-pick="garden">切换为数字花园风</button></div>
     </article>
   </div>
 
   <section class="style-config-box">
     <h3>设为站点默认风格</h3>
-    <p>在 <code>config/_default/hugo.toml</code> 中修改一行 <code>style</code> 参数，即可将任意一套风格设为整站默认值：</p>
+    <p>在 <code>config/_default/hugo.toml</code> 中修改一行 <code>style</code> 参数，即可将任意一套架构设为整站默认：</p>
     <pre>[params]
-  style = "editorial"   # editorial | engineering | minimal | terminal | magazine | nordic | sepia | brutalist | forest</pre>
-    <a class="style-foot-link" href="/">切换完成后回首页查看完整效果 →</a>
+  style = "editorial"   # editorial | overreacted | sidebar | broadsheet | index | garden
+  particles = "dust"    # off | dust | constellation</pre>
+    <a class="style-foot-link" href="/">切换完成后回首页查看完整骨架变化 →</a>
   </section>
 
   <section class="style-config-box">
     <div class="prompt-head">
-      <h3 style="margin:0">用 AI 生成你的自定义主题风格</h3>
+      <h3 style="margin:0">🤖 用 AI 生成你的自定义博客风格（反「换色套壳」提示词）</h3>
       <button class="copy-prompt-btn" id="copyPromptBtn" type="button">复制提示词</button>
     </div>
-    <p>复制下方提示词发给任意 AI 编程助手（或直接使用仓库自带的 <code>.agents/skills/editorial-theme-designer/SKILL.md</code>），只需把最后一行替换成你想要的风格描述，即可直接生成完整的浅色 + 深色主题代码：</p>
-    <pre class="prompt-pre" id="aiThemePrompt">请为 Hugo Editorial Starter 博客模板设计一套全新的自定义主题风格。
+    <p>复制下方提示词发给任意 AI 编程助手（或在仓库内直接触发内置 Skill <code>.agents/skills/editorial-theme-designer/SKILL.md</code>），只需改最后三行，即可生成真正改变版式骨架的新主题：</p>
+    <pre class="prompt-pre" id="aiThemePrompt">请为 Hugo Editorial Starter 博客模板设计一套全新的自定义主题风格（代号 &lt;slug&gt;）。
 
-【架构约束】
-1. 样式通过 html[data-style="&lt;slug&gt;"] 和 [data-theme="dark"][data-style="&lt;slug&gt;"] 注入到 layouts/_default/baseof.html 中；
-2. 必须完整定义以下 CSS 变量（同时提供浅色与深色两套，保证正文与背景对比度 >= 7:1）：
-   --bg, --surface, --soft, --border, --border-strong, --ink, --ink-2, --ink-3, --accent, --accent-soft
-   按风格需要可覆写 --serif / --sans 以及 .featured / .card / .site-nav / .post-row 的圆角、边框、阴影或容器宽度；
-3. 同步更新 baseof.html 中两处风格白名单（head 防闪烁脚本与 window.setBlogStyle），并在 layouts/_default/themes.html 中追加对应的预览卡片与 labels；
-4. 禁止引入外部重型 CSS 框架，保持零外部依赖与移动端响应式兼容。
+【核心反 AI 味原则 —— 禁止只换颜色】
+1. 必须从「页面骨架 / 导航形态 / 信息密度 / 排版性格」中至少重构 2 项（例如：左侧固定栏、居中报头、纯文无卡片流、双栏瀑布、高密度索引表等），禁止只在现有 Hero + 三列卡片上换一个主色；
+2. 减少无意义的装饰性 badge、渐变光效和过度圆角卡片，让排版层级本身成为视觉主角；
+3. 同时提供浅色 [data-style="&lt;slug&gt;"] 与深色 [data-theme="dark"][data-style="&lt;slug&gt;"] 两套完整变量（--bg/--surface/--soft/--border/--border-strong/--ink/--ink-2/--ink-3/--accent/--accent-soft），正文对比度 >= 7:1；
+4. 同步更新 layouts/_default/baseof.html（CSS + 两处白名单）、layouts/_default/themes.html（结构线框预览卡片 + labels）与 config/_default/hugo.toml，保持零外部 CSS 依赖与 390px 移动端适配。
 
-【我想要的主题风格】
-风格名称：&lt;例如：蓝晒氰版 Cyanotype / 赛博暗紫 Cyber / 樱花和纸 Sakura&gt;
-视觉气质：&lt;例如：深蓝工程蓝图质感，浅色像微蓝硫酸纸，深色像经典氰版晒图，克制高对比&gt;</pre>
+【我想要的参考博客与风格】
+参考站点：&lt;例如：paulgraham.com / rauno.me / stripe.press / 日式独立杂志&gt;
+版式骨架：&lt;例如：600px 纯白极简单栏，顶部只有站点名和两个链接，文章按年份分组&gt;
+配色气质：&lt;例如：极克制黑白灰，只用一抹普鲁士蓝作为链接 hover 强调&gt;</pre>
   </section>
 
   <script>
     (function () {
       const labels = {
-        editorial: '切换为暖纸纸媒风',
-        engineering: '切换为极简工程风',
-        minimal: '切换为工程师主页风',
-        terminal: '切换为极客终端风',
-        magazine: '切换为瑞士刊物风',
-        nordic: '切换为北欧冷调风',
-        sepia: '切换为古典书卷风',
-        brutalist: '切换为新粗野主义',
-        forest: '切换为京都松烟风'
+        editorial: '切换为独立刊物风',
+        overreacted: '切换为纯文极简流',
+        sidebar: '切换为左侧书房栏',
+        broadsheet: '切换为铅印报刊风',
+        index: '切换为高密度索引表',
+        garden: '切换为数字花园风'
       };
-      const copyBtn = document.getElementById('copyPromptBtn');
-      const promptEl = document.getElementById('aiThemePrompt');
-      if (copyBtn && promptEl) {
-        copyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(promptEl.textContent);
-            copyBtn.textContent = '已复制到剪贴板 ✓';
-            setTimeout(() => { copyBtn.textContent = '复制提示词'; }, 2000);
-          } catch {
-            copyBtn.textContent = '请手动选中复制';
-          }
-        });
-      }
       function syncCards() {
         const cur = document.documentElement.getAttribute('data-style') || 'editorial';
         document.querySelectorAll('.style-card').forEach(card => {
@@ -510,8 +360,36 @@
           syncCards();
         });
       });
+      const copyBtn = document.getElementById('copyPromptBtn');
+      const promptEl = document.getElementById('aiThemePrompt');
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(promptEl.textContent);
+            copyBtn.textContent = '已复制到剪贴板 ✓';
+            setTimeout(() => { copyBtn.textContent = '复制提示词'; }, 2000);
+          } catch {
+            copyBtn.textContent = '请手动选中复制';
+          }
+        });
+      }
       window.addEventListener('blog-style-change', syncCards);
       syncCards();
+
+      function syncParticles() {
+        const cur = document.documentElement.getAttribute('data-particles') || 'off';
+        document.querySelectorAll('[data-particle]').forEach(b => {
+          b.classList.toggle('on', b.getAttribute('data-particle') === cur);
+        });
+      }
+      document.querySelectorAll('[data-particle]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (typeof window.setBlogParticles === 'function') window.setBlogParticles(b.getAttribute('data-particle'));
+          syncParticles();
+        });
+      });
+      window.addEventListener('blog-particles-change', syncParticles);
+      syncParticles();
     })();
   </script>
 {{ end }}

@@ -11,7 +11,8 @@ enableEmoji = true
 
 [params]
   brand = "Editorial"
-  style = "editorial" # 可选: "editorial" | "engineering" | "minimal" | "terminal" | "magazine" | "nordic" | "sepia" | "brutalist" | "forest"
+  style = "editorial" # 可选: "editorial" | "overreacted" | "sidebar" | "broadsheet" | "index" | "garden"
+  particles = "dust"  # 背景粒子效果，可选: "off" | "dust"（微尘）| "constellation"（星轨连线）
   tagline = "极简暖纸技术博客模板"
   description = "基于 Hugo 构建的极简纸媒风个人博客模板，支持深浅色切换、⌘K 全局搜索、KaTeX 公式、双级分类与长文目录。"
   homeHeading = "技术写作与系统思考"
