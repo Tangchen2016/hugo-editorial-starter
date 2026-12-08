@@ -1086,7 +1086,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      margin-top: 38px;
+      margin-top: 0;
       margin-bottom: 8px;
       padding: 14px 0;
       background: transparent;
@@ -1096,7 +1096,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .grid-head.stuck {
       width: 100vw;
@@ -2618,8 +2618,19 @@
       }
 
       const gridHead = document.querySelector('.grid-head');
+      const gridSentinel = document.getElementById('gridHeadSentinel');
       if (gridHead) {
-        const updateGridSticky = () => gridHead.classList.toggle('stuck', gridHead.getBoundingClientRect().top <= 1);
+        let isStuck = false;
+        const updateGridSticky = () => {
+          const top = gridSentinel ? gridSentinel.getBoundingClientRect().top : gridHead.getBoundingClientRect().top;
+          if (!isStuck && top <= 0) {
+            isStuck = true;
+            gridHead.classList.add('stuck');
+          } else if (isStuck && top > 12) {
+            isStuck = false;
+            gridHead.classList.remove('stuck');
+          }
+        };
         window.addEventListener('scroll', updateGridSticky, { passive: true });
         updateGridSticky();
       }
