@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>博客三套定制风格 Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background: #141416;
+      color: #f4f4f5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Demo Switcher */
+    .switcher {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: rgba(18, 18, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #27272a;
+      flex-wrap: wrap;
+    }
+
+    .sw-btn {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid #3f3f46;
+      background: #232328;
+      color: #d4d4d8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sw-btn:hover { color: #ffffff; border-color: #71717a; }
+    .sw-btn.active {
+      background: #ffffff;
+      color: #111111;
+      border-color: #ffffff;
+      font-weight: 650;
+    }
+
+    .pane { display: none; min-height: calc(100vh - 54px); }
+    .pane.active { display: block; }
+
+    /* =====================================================================
+       DEMO 1: Anthropic / Stripe Research 实验室风
+       ===================================================================== */
+    .d1 {
+      background: #f6f4ee;
+      color: #1a1917;
+      padding-bottom: 90px;
+    }
+
+    .d1-nav {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .d1-logo {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #1a1917;
+    }
+
+    .d1-logo i {
+      font-style: normal;
+      color: #c85a32;
+    }
+
+    .d1-links {
+      display: flex;
+      gap: 24px;
+      font-size: 13.5px;
+      color: #6b675f;
+    }
+
+    .d1-links a { color: inherit; text-decoration: none; }
+    .d1-links a.on { color: #1a1917; font-weight: 600; }
+
+    .d1-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 28px 0;
+    }
+
+    .d1-header {
+      padding: 24px 0 36px;
+      border-bottom: 1px solid #e4e0d5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .d1-header h1 {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      max-width: 16ch;
+    }
+
+    .d1-header p {
+      max-width: 38ch;
+      font-size: 14.5px;
+      color: #5c5850;
+      line-height: 1.72;
+    }
+
+    .d1-featured {
+      margin-top: 34px;
+      background: #ffffff;
+      border: 1px solid #e4e0d5;
+      border-radius: 14px;
+      padding: 34px 36px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .d1-featured:hover {
+      border-color: #c85a32;
+      transform: translateY(-2px);
+    }
+
+    .d1-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #c85a32;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .d1-kicker span {
+      color: #8c877c;
+      font-weight: 400;
+      font-family: "SF Mono", Menlo, monospace;
+    }
+
+    .d1-featured h2 {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+
+    .d1-featured p {
+      font-size: 14.2px;
+      color: #5c5850;
+      line-height: 1.75;
+    }
+
+    .d1-fbox {
+      background: #f9f7f2;
+      border: 1px solid #ebe7dc;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 12.5px;
+      color: #4a4740;
+      display: grid;
+      gap: 10px;
+    }
+
+    .d1-fbox-title {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: #8c877c;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .d1-fbox-row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #ebe7dc;
+      padding-top: 8px;
+    }
+
+    .d1-fbox-row b { color: #1a1917; font-weight: 600; }
+
+    .d1-grid-head {
+      margin-top: 44px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .d1-grid-head h3 {
+      font-size: 14px;
+      font-weight: 650;
+      color: #5c5850;
+    }
+
+    .d1-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .d1-tab {
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #ece8de;
+      color: #4a4740;
+    }
+
+    .d1-tab.on {
+      background: #1a1917;
+      color: #f6f4ee;
+    }
+
+    .d1-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .d1-card {
+      background: #ffffff;
+      border: 1px solid #e4e0d5;
+      border-radius: 12px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .d1-card:hover { border-color: #b8b2a2; }
+
+    .d1-card h4 {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .d1-card p {
+      font-size: 13.5px;
+      color: #5c5850;
+      line-height: 1.68;
+    }
+
+    .d1-card-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8c877c;
+      font-family: "SF Mono", Menlo, monospace;
+      padding-top: 12px;
+      border-top: 1px solid #f0ede4;
+    }
+
+    /* =====================================================================
+       DEMO 2: Vercel / Linear 极简工程风
+       ===================================================================== */
+    .d2 {
+      background: #ffffff;
+      color: #0a0a0a;
+      padding-bottom: 90px;
+    }
+
+    .d2-topbar {
+      border-bottom: 1px solid #eaeaea;
+    }
+
+    .d2-nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .d2-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .d2-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #0a0a0a;
+      display: inline-block;
+    }
+
+    .d2-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .d2-right a { color: inherit; text-decoration: none; }
+    .d2-right a.on { color: #0a0a0a; font-weight: 600; }
+
+    .d2-search {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      background: #fafafa;
+      color: #888;
+    }
+
+    .d2-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 52px 28px 0;
+    }
+
+    .d2-hero h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+    }
+
+    .d2-hero p {
+      margin-top: 12px;
+      font-size: 15px;
+      color: #666;
+      max-width: 56ch;
+    }
+
+    .d2-bar {
+      margin-top: 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #eaeaea;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .d2-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .d2-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #eaeaea;
+      color: #555;
+      background: #fff;
+    }
+
+    .d2-pill.on {
+      border-color: #0a0a0a;
+      background: #0a0a0a;
+      color: #fff;
+    }
+
+    .d2-count {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .d2-rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .d2-row {
+      display: grid;
+      grid-template-columns: 108px 106px 1fr 28px;
+      gap: 18px;
+      align-items: baseline;
+      padding: 20px 12px;
+      margin: 0 -12px;
+      border-bottom: 1px solid #f0f0f0;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .d2-row:hover {
+      background: #fafafa;
+    }
+
+    .d2-row:hover .d2-title {
+      color: #0066ff;
+    }
+
+    .d2-row:hover .d2-arrow {
+      transform: translateX(4px);
+      color: #0066ff;
+    }
+
+    .d2-date {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .d2-cat {
+      font-size: 11.5px;
+      color: #555;
+      background: #f4f4f5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    .d2-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      color: #0a0a0a;
+      letter-spacing: -0.01em;
+      transition: color 0.15s ease;
+    }
+
+    .d2-desc {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #666;
+      line-height: 1.55;
+    }
+
+    .d2-arrow {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 14px;
+      color: #bbb;
+      transition: all 0.15s ease;
+      text-align: right;
+    }
+
+    /* =====================================================================
+       DEMO 3: antfu.me / Paco 顶级全栈个人主页风
+       ===================================================================== */
+    .d3 {
+      background: #fcfcfb;
+      color: #1c1c1e;
+      padding-bottom: 100px;
+    }
+
+    .d3-nav {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 24px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .d3-brand {
+      font-size: 15px;
+      font-weight: 650;
+      color: #1c1c1e;
+    }
+
+    .d3-links {
+      display: flex;
+      gap: 20px;
+      font-size: 13.5px;
+      color: #8e8e93;
+    }
+
+    .d3-links a { color: inherit; text-decoration: none; }
+    .d3-links a:hover, .d3-links a.on { color: #1c1c1e; }
+
+    .d3-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+    }
+
+    .d3-intro h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .d3-intro p {
+      font-size: 15px;
+      color: #48484a;
+      line-height: 1.82;
+      margin-bottom: 10px;
+    }
+
+    .d3-intro a {
+      color: #1c1c1e;
+      text-decoration: none;
+      border-bottom: 1px solid #d1d1d6;
+      padding-bottom: 1px;
+    }
+
+    .d3-sec {
+      margin-top: 52px;
+    }
+
+    .d3-sec-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8e8e93;
+      letter-spacing: 0.06em;
+      margin-bottom: 16px;
+    }
+
+    .d3-projects {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .d3-proj {
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid #ecece8;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .d3-proj:hover { border-color: #c7c7cc; }
+
+    .d3-proj-name {
+      font-size: 14px;
+      font-weight: 650;
+      color: #1c1c1e;
+      margin-bottom: 4px;
+    }
+
+    .d3-proj-desc {
+      font-size: 12.8px;
+      color: #6e6e73;
+      line-height: 1.55;
+    }
+
+    .d3-writing {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .d3-post {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+
+    .d3-post:hover .d3-post-title {
+      color: #000;
+      border-bottom-color: #1c1c1e;
+    }
+
+    .d3-post-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .d3-post-title {
+      font-size: 15px;
+      color: #2c2c2e;
+      font-weight: 500;
+      border-bottom: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .d3-post-cat {
+      font-size: 11px;
+      color: #8e8e93;
+      background: #f2f2ef;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .d3-post-date {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #9a9aa0;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 780px) {
+      .d1-featured, .d1-grid, .d3-projects { grid-template-columns: 1fr; }
+      .d2-row { grid-template-columns: 1fr; gap: 6px; }
+      .d2-arrow { display: none; }
+      .d3-post { flex-direction: column; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="switcher">
+    <button class="sw-btn active" onclick="pick(1, this)">Demo 1 · Anthropic / Research 实验室风</button>
+    <button class="sw-btn" onclick="pick(2, this)">Demo 2 · Vercel / Linear 极简工程风</button>
+    <button class="sw-btn" onclick="pick(3, this)">Demo 3 · antfu / Paco 工程师主页风</button>
+  </div>
+
+  <!-- DEMO 1 -->
+  <div id="demo-1" class="pane active d1">
+    <nav class="d1-nav">
+      <div class="d1-logo">Editorial<i>.</i></div>
+      <div class="d1-links">
+        <a href="#" class="on">文章</a>
+        <a href="#">分类</a>
+        <a href="#">项目</a>
+        <a href="#">关于</a>
+      </div>
+    </nav>
+
+    <div class="d1-wrap">
+      <div class="d1-header">
+        <h1>AI 工程与系统架构笔记</h1>
+        <p>记录 Agent 平台拆解、跨仓库代码知识层、MCP 网关与自动化运维的真实调研与踩坑复盘。</p>
+      </div>
+
+      <article class="d1-featured">
+        <div>
+          <div class="d1-kicker">精选深挖 · Agent 平台 <span>2026-11-08</span></div>
+          <h2>2026 Agent 平台架构深度拆解：OpenClaw、Hermes Agent、Clawith 与 Multica</h2>
+          <p>跳出表层 UI，深入对比四种完全不同的 Agent 架构范式——从容器级隔离沙箱、无休眠异步 Issue 唤醒状态机、MCP 原子导入，到自演化技能闭环。</p>
+        </div>
+        <div class="d1-fbox">
+          <div class="d1-fbox-title">本文拆解维度</div>
+          <div class="d1-fbox-row"><span>代码执行沙箱</span><b>Unix Socket + 独立 UID</b></div>
+          <div class="d1-fbox-row"><span>异步长任务</span><b>离散 Run + 事件唤醒</b></div>
+          <div class="d1-fbox-row"><span>MCP 批量导入</span><b>60s 发现 + Advisory Lock</b></div>
+          <div class="d1-fbox-row"><span>记忆与技能</span><b>外部市场 vs 自演化</b></div>
+        </div>
+      </article>
+
+      <div class="d1-grid-head">
+        <h3>近期文章</h3>
+        <div class="d1-tabs">
+          <span class="d1-tab on">全部</span>
+          <span class="d1-tab">AI 工程实践</span>
+          <span class="d1-tab">知识库与 RAG</span>
+          <span class="d1-tab">行业调研</span>
+        </div>
+      </div>
+
+      <div class="d1-grid">
+        <article class="d1-card">
+          <div>
+            <div class="d1-kicker">AI 工程实践</div>
+            <h4>从告警风暴到自动化排障：WebSocket 告警值守 Agent 的安全边界与踩坑</h4>
+            <p>终端一次性配对码、60 分钟只读排查令牌、6 小时冷却 + 7 天根因指纹去重，以及 MV3 扩展踩过的真实大坑。</p>
+          </div>
+          <div class="d1-card-foot"><span>2026-11-24</span><span>6 min read</span></div>
+        </article>
+
+        <article class="d1-card">
+          <div>
+            <div class="d1-kicker">行业调研</div>
+            <h4>2026 AI 自动软件交付调研：从需求评审到自动编码的真实卡点</h4>
+            <p>复盘国内外 AI 自动交付格局，拆解 PRD 评审、自动方案、分支治理与“生成者自证正确”四大卡点。</p>
+          </div>
+          <div class="d1-card-foot"><span>2026-10-21</span><span>6 min read</span></div>
+        </article>
+
+        <article class="d1-card">
+          <div>
+            <div class="d1-kicker">知识库与 RAG</div>
+            <h4>多仓库代码图谱与系统知识层调研：从 SCIP、Backstage 到 Glean</h4>
+            <p>传输格式 ≠ 查询存储、为什么 SCIP 拒绝直接编码图、以及目录级与符号级反向查询的量级分野。</p>
+          </div>
+          <div class="d1-card-foot"><span>2026-09-29</span><span>8 min read</span></div>
+        </article>
+
+        <article class="d1-card">
+          <div>
+            <div class="d1-kicker">AI 工程实践</div>
+            <h4>企业级 REST-to-MCP 网关架构实践与踩坑：控制面/数据面分离与无损热更新</h4>
+            <p>为什么没直接套 Higress/Kong？复盘乐观锁、防惊群、旧连接延迟 60 秒关闭与零信任限流。</p>
+          </div>
+          <div class="d1-card-foot"><span>2026-09-22</span><span>6 min read</span></div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO 2 -->
+  <div id="demo-2" class="pane d2">
+    <div class="d2-topbar">
+      <nav class="d2-nav">
+        <div class="d2-brand"><span class="d2-dot"></span>skyblue / engineering</div>
+        <div class="d2-right">
+          <a href="#" class="on">文章</a>
+          <a href="#">分类</a>
+          <a href="#">关于</a>
+          <span class="d2-search">搜索 ⌘K</span>
+        </div>
+      </nav>
+    </div>
+
+    <div class="d2-wrap">
+      <div class="d2-hero">
+        <h1>Engineering Notes</h1>
+        <p>聚焦 AI Engineering、Agent 平台、代码知识库与生产级全栈系统的架构调研和踩坑记录。</p>
+      </div>
+
+      <div class="d2-bar">
+        <div class="d2-pills">
+          <span class="d2-pill on">全部</span>
+          <span class="d2-pill">Agent 平台</span>
+          <span class="d2-pill">AI 工程实践</span>
+          <span class="d2-pill">知识库与 RAG</span>
+          <span class="d2-pill">行业调研</span>
+        </div>
+        <span class="d2-count">5 ARTICLES · 2026</span>
+      </div>
+
+      <div class="d2-rows">
+        <article class="d2-row">
+          <span class="d2-date">2026-11-24</span>
+          <span class="d2-cat">AI 工程实践</span>
+          <div>
+            <div class="d2-title">从告警风暴到自动化排障：WebSocket 告警值守 Agent 的安全边界与踩坑</div>
+            <div class="d2-desc">终端一次性配对码、60 分钟只读排查令牌、7 天根因指纹去重与 MV3 扩展踩坑复盘。</div>
+          </div>
+          <span class="d2-arrow">→</span>
+        </article>
+
+        <article class="d2-row">
+          <span class="d2-date">2026-11-08</span>
+          <span class="d2-cat">Agent 平台</span>
+          <div>
+            <div class="d2-title">2026 Agent 平台架构深度拆解：OpenClaw、Hermes Agent、Clawith 与 Multica</div>
+            <div class="d2-desc">对比四种 Agent 平台范式：容器隔离沙箱、离散 Run 事件唤醒、MCP 原子导入与自演化技能。</div>
+          </div>
+          <span class="d2-arrow">→</span>
+        </article>
+
+        <article class="d2-row">
+          <span class="d2-date">2026-10-21</span>
+          <span class="d2-cat">行业调研</span>
+          <div>
+            <div class="d2-title">2026 AI 自动软件交付调研：从需求评审到自动编码的真实卡点</div>
+            <div class="d2-desc">国内外 AI 自动交付格局、门禁分层与解耦“生成/执行/验证”的落地顺序。</div>
+          </div>
+          <span class="d2-arrow">→</span>
+        </article>
+
+        <article class="d2-row">
+          <span class="d2-date">2026-09-29</span>
+          <span class="d2-cat">知识库与 RAG</span>
+          <div>
+            <div class="d2-title">多仓库代码图谱与系统知识层调研：从 SCIP、Backstage 到 Glean</div>
+            <div class="d2-desc">一手对标 8 套代码智能系统，拆解传输格式与查询存储分离、分片策略与跨仓选型。</div>
+          </div>
+          <span class="d2-arrow">→</span>
+        </article>
+
+        <article class="d2-row">
+          <span class="d2-date">2026-09-22</span>
+          <span class="d2-cat">AI 工程实践</span>
+          <div>
+            <div class="d2-title">企业级 REST-to-MCP 网关架构实践与踩坑：控制面/数据面分离与无损热更新</div>
+            <div class="d2-desc">Streamable HTTP、乐观锁、请求合并防惊群、旧连接延迟 60 秒回收与 Redis 双限流。</div>
+          </div>
+          <span class="d2-arrow">→</span>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO 3 -->
+  <div id="demo-3" class="pane d3">
+    <nav class="d3-nav">
+      <div class="d3-brand">Editorial</div>
+      <div class="d3-links">
+        <a href="#" class="on">首页</a>
+        <a href="#">文章</a>
+        <a href="#">分类</a>
+        <a href="#">关于</a>
+      </div>
+    </nav>
+
+    <div class="d3-wrap">
+      <section class="d3-intro">
+        <h1>Editorial</h1>
+        <p>在上海做了十年全栈与前端架构，近两年把重心放在 <strong>AI Engineering</strong> 上——折腾 MCP 网关、代码核验知识库、自动化告警值守和个人多 Agent 工作台。</p>
+        <p>这个站点用来记录平时的架构调研、系统拆解和踩坑笔记。更多代码实验在 <a href="#">GitHub</a>。</p>
+      </section>
+
+      <section class="d3-sec">
+        <div class="d3-sec-label">个人探索</div>
+        <div class="d3-projects">
+          <div class="d3-proj">
+            <div class="d3-proj-name">Dog · 多 Agent 个人工作台</div>
+            <div class="d3-proj-desc">按任务调度 Claude / GPT / Google，把常用轻应用装进个性化工作台。</div>
+          </div>
+          <div class="d3-proj">
+            <div class="d3-proj-name">VoiceProof · 会议语音校对</div>
+            <div class="d3-proj-desc">本地离线会议录音转写、区分说话人并支持逐句点听原声快速校对。</div>
+          </div>
+          <div class="d3-proj">
+            <div class="d3-proj-name">game-dev-workflow</div>
+            <div class="d3-proj-desc">解决 AI 多轮开发复杂项目时规则、素材与代码脱节的端到端工作流。</div>
+          </div>
+          <div class="d3-proj">
+            <div class="d3-proj-name">prism-addons</div>
+            <div class="d3-proj-desc">面向 AI 编程客户端的侧栏交互增强与插件市场，消除高频协作摩擦。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="d3-sec">
+        <div class="d3-sec-label">2026 文章</div>
+        <div class="d3-writing">
+          <div class="d3-post">
+            <div class="d3-post-left">
+              <span class="d3-post-title">从告警风暴到自动化排障：WebSocket 告警值守 Agent 的安全边界与踩坑</span>
+              <span class="d3-post-cat">AI 工程实践</span>
+            </div>
+            <span class="d3-post-date">11月24日</span>
+          </div>
+
+          <div class="d3-post">
+            <div class="d3-post-left">
+              <span class="d3-post-title">2026 Agent 平台架构深度拆解：OpenClaw、Hermes Agent、Clawith 与 Multica</span>
+              <span class="d3-post-cat">Agent 平台</span>
+            </div>
+            <span class="d3-post-date">11月08日</span>
+          </div>
+
+          <div class="d3-post">
+            <div class="d3-post-left">
+              <span class="d3-post-title">2026 AI 自动软件交付调研：从需求评审到自动编码的真实卡点</span>
+              <span class="d3-post-cat">行业调研</span>
+            </div>
+            <span class="d3-post-date">10月21日</span>
+          </div>
+
+          <div class="d3-post">
+            <div class="d3-post-left">
+              <span class="d3-post-title">多仓库代码图谱与系统知识层调研：从 SCIP、Backstage 到 Glean</span>
+              <span class="d3-post-cat">知识库与 RAG</span>
+            </div>
+            <span class="d3-post-date">09月29日</span>
+          </div>
+
+          <div class="d3-post">
+            <div class="d3-post-left">
+              <span class="d3-post-title">企业级 REST-to-MCP 网关架构实践与踩坑：控制面/数据面分离与无损热更新</span>
+              <span class="d3-post-cat">AI 工程实践</span>
+            </div>
+            <span class="d3-post-date">09月22日</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function pick(idx, btn) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sw-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('demo-' + idx).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>

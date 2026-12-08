@@ -2,7 +2,41 @@
 
 > 一个专注长文阅读体验的 **Hugo 暖纸极简博客模板** —— 零外部主题依赖、开箱即用。
 
-🌐 **线上实装效果**：[https://blog.tangchen02.top/](https://blog.tangchen02.top/)
+🌐 **线上实装效果**：[https://blog.tangchen02.top/](https://blog.tangchen02.top/) ｜ 🎨 **离线交互预览**：[`docs/theme-preview.html`](docs/theme-preview.html)（下载后用浏览器直接打开即可一键体验三套风格）
+
+---
+
+## 主题预览
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/editorial-light.png" alt="Editorial 暖纸纸媒风（浅色）" width="100%" /><br />
+      <strong>Editorial · 暖纸纸媒风（浅色 / 默认）</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/editorial-dark.png" alt="Editorial 暖纸纸媒风（深色）" width="100%" /><br />
+      <strong>Editorial · 暖纸纸媒风（深色）</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/engineering-light.png" alt="Engineering 极简工程风" width="100%" /><br />
+      <strong>Engineering · Vercel / Linear 极简工程风</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/minimal-light.png" alt="Minimal 工程师主页风" width="100%" /><br />
+      <strong>Minimal · antfu / Paco 工程师主页风</strong>
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary><strong>点击展开：站内「风格」Tab（<code>/themes/</code>）实时切换界面预览</strong></summary>
+  <p align="center">
+    <img src="docs/previews/themes-switcher.png" alt="风格切换 Tab 页" width="100%" />
+  </p>
+</details>
 
 ---
 
