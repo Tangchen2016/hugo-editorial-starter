@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog Studio · 本地博客管理后台</title>
+  <style>
+    :root {
+      --bg: #f6f4ee; --surface: #ffffff; --soft: #eee9de; --border: #e3dfd4; --border-strong: #c9c3b4;
+      --ink: #1a1917; --ink-2: #4a4740; --ink-3: #837e73; --accent: #c85a32; --accent-soft: rgba(200,90,50,0.1);
+      --serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card { width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 34px 30px; box-shadow: 0 10px 32px rgba(26,25,23,0.06); }
+    .login-card h1 { font-family: var(--serif); font-size: 24px; margin-bottom: 6px; }
+    .login-card h1 i { font-style: normal; color: var(--accent); }
+    .login-card p { font-size: 13px; color: var(--ink-3); margin-bottom: 22px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+    .input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 14px; font-family: inherit; }
+    .input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+    .btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { opacity: 0.92; color: #fff; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+    .err-msg { color: #dc2626; font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+
+    /* Shell */
+    .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    .side { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+    .side-brand { font-family: var(--serif); font-size: 20px; font-weight: 700; padding: 4px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .side-brand i { font-style: normal; color: var(--accent); }
+    .side-brand small { display: block; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--ink-3); margin-top: 2px; }
+    .nav-item { text-align: left; width: 100%; padding: 9px 12px; border-radius: 8px; border: none; background: transparent; color: var(--ink-2); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .nav-item:hover { background: var(--soft); color: var(--ink); }
+    .nav-item.on { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+    .side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-3); }
+
+    .main { padding: 30px 36px 64px; max-width: 1100px; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .page-head h2 { font-family: var(--serif); font-size: 26px; }
+    .page-head p { font-size: 13.5px; color: var(--ink-3); margin-top: 4px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .kpi-label { font-size: 12px; color: var(--ink-3); }
+    .kpi-val { font-family: var(--serif); font-size: 28px; font-weight: 700; margin-top: 4px; color: var(--ink); }
+    .kpi-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+    .panel h3 { font-family: var(--serif); font-size: 16.5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink-2); font-size: 12.5px; cursor: pointer; }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-row strong { display: block; font-size: 14px; }
+    .switch-row span { font-size: 12.5px; color: var(--ink-3); }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .table th { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+    .pill { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--soft); color: var(--ink-2); }
+    .pill.pub { background: rgba(16,185,129,0.12); color: #047857; }
+    .pill.draft { background: rgba(245,158,11,0.15); color: #b45309; }
+
+    .terminal { background: #181816; color: #e7e5de; font-family: var(--mono); font-size: 12px; padding: 16px; border-radius: 10px; min-height: 180px; max-height: 420px; overflow: auto; white-space: pre-wrap; line-height: 1.6; }
+    .editor-area { width: 100%; min-height: 420px; font-family: var(--mono); font-size: 13px; line-height: 1.65; padding: 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99; }
+    .toast.show { opacity: 1; }
+    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } .side { position: static; height: auto; } .main { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div class="login-wrap" id="loginView">
+    <form class="login-card" id="loginForm">
+      <h1>Blog Studio<i>.</i></h1>
+      <p>本地博客管理工作台 · 首次启动账号密码见终端输出</p>
+      <div class="field"><label>管理员账号</label><input class="input" id="loginUser" value="admin" required /></div>
+      <div class="field"><label>登录密码</label><input class="input" id="loginPass" type="password" placeholder="输入终端生成的密码" required /></div>
+      <button class="btn primary" style="width:100%" type="submit">登录后台</button>
+      <div class="err-msg" id="loginErr"></div>
+    </form>
+  </div>
+
+  <!-- STUDIO APP -->
+  <div class="app hidden" id="appView">
+    <aside class="side">
+      <div class="side-brand">Blog Studio<i>.</i><small>Local-First Admin</small></div>
+      <button class="nav-item on" data-tab="dash">📊 数据看板</button>
+      <button class="nav-item" data-tab="fx">🎨 特效与外观</button>
+      <button class="nav-item" data-tab="protect">🛡️ 版权与防护</button>
+      <button class="nav-item" data-tab="posts">📝 文章与草稿</button>
+      <button class="nav-item" data-tab="publish">🚀 构建与发布</button>
+      <button class="nav-item" data-tab="security">🔑 账号与密码</button>
+      <div class="side-foot">
+        <span id="whoSpan">admin</span>
+        <button class="btn sm" id="logoutBtn" type="button">退出</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dash">
+        <div class="page-head">
+          <div><h2>数据看板</h2><p>本地内容资产统计与线上访问数据聚合</p></div>
+          <button class="btn" id="loadAnalyticsBtn" type="button">拉取线上访问数据</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="panel">
+          <h3>分类文章分布</h3>
+          <div class="chip-group" id="catBreakdown"></div>
+        </div>
+        <div class="panel">
+          <h3>线上流量统计（访客流量聚合（可按需对接））<span id="analyticsStatus" style="font-size:12px;color:var(--ink-3);font-weight:400">点击右上角按钮实时拉取</span></h3>
+          <div id="analyticsBody" style="font-size:13px;color:var(--ink-2)">尚未拉取线上数据。</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EFFECTS -->
+      <section id="tab-fx" class="hidden">
+        <div class="page-head">
+          <div><h2>特效与外观配置</h2><p>修改后点击保存即可写回 hugo.toml，再前往「构建与发布」上线</p></div>
+          <button class="btn primary" id="saveFxBtn" type="button">保存配置到 hugo.toml</button>
+        </div>
+        <div class="panel"><h3>🧱 博客架构风格（10 套）</h3><div class="chip-group" id="fxStyle"></div></div>
+        <div class="panel"><h3>✨ 背景环境粒子（10 种 + 关闭）</h3><div class="chip-group" id="fxParticles"></div></div>
+        <div class="panel"><h3>🖱️ 鼠标跟随动效（8 种 + 关闭）</h3><div class="chip-group" id="fxCursor"></div></div>
+        <div class="panel"><h3>⚡ 点击反馈交互（6 种 + 关闭）</h3><div class="chip-group" id="fxClick"></div></div>
+        <div class="panel"><h3>📐 页面与阅读增强（多选叠加）</h3><div class="chip-group" id="fxUi"></div></div>
+      </section>
+
+      <!-- TAB 3: PROTECTION -->
+      <section id="tab-protect" class="hidden">
+        <div class="page-head">
+          <div><h2>版权与防搬运保护</h2><p>可视化管理文章页复制限流、水印、零宽指纹与防绕过开关</p></div>
+          <button class="btn primary" id="saveProtectBtn" type="button">保存防护配置</button>
+        </div>
+        <div class="panel" id="protectPanel"></div>
+      </section>
+
+      <!-- TAB 4: POSTS & DRAFTS -->
+      <section id="tab-posts" class="hidden">
+        <div class="page-head">
+          <div><h2>文章与草稿管理</h2><p>管理所有已发布文章与草稿，支持在线编辑 Markdown 与一键切换发布状态</p></div>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="postSearch" placeholder="搜索标题或分类..." style="width:200px" />
+            <button class="btn primary" id="newPostBtn" type="button">+ 新建文章</button>
+          </div>
+        </div>
+        <div class="panel" id="postListPanel">
+          <table class="table">
+            <thead><tr><th>标题</th><th>状态</th><th>分类</th><th>字数</th><th>日期</th><th>操作</th></tr></thead>
+            <tbody id="postsTbody"></tbody>
+          </table>
+        </div>
+        <div class="panel hidden" id="editorPanel">
+          <h3>正在编辑：<span id="editSlugSpan" style="font-family:var(--mono)"></span>
+            <div style="display:flex;gap:8px">
+              <button class="btn sm" id="closeEditorBtn" type="button">返回列表</button>
+              <button class="btn sm primary" id="savePostBtn" type="button">保存文章</button>
+            </div>
+          </h3>
+          <textarea class="editor-area" id="editorArea"></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 5: PUBLISH -->
+      <section id="tab-publish" class="hidden">
+        <div class="page-head">
+          <div><h2>构建、质检与发布中心</h2><p>本地 Hugo 构建质检与 Git 提交推送</p></div>
+        </div>
+        <div class="panel">
+          <h3>快捷流水线</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn" data-act="build">1. 本地构建 + 质检</button>
+            <button class="btn" data-act="git-push">2. Git 提交并推送</button>
+          </div>
+          <div class="terminal" id="actionLog">准备就绪，点击上方按钮执行操作...</div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ACCOUNT SECURITY -->
+      <section id="tab-security" class="hidden">
+        <div class="page-head">
+          <div><h2>后台账号与密码</h2><p>凭证以 scrypt 哈希保存在本地 .studio-auth.json（已加入 .gitignore，不入库）</p></div>
+        </div>
+        <form class="panel" id="passForm" style="max-width:460px">
+          <div class="field"><label>管理员账号</label><input class="input" id="newUser" value="admin" required /></div>
+          <div class="field"><label>新密码（至少 6 位）</label><input class="input" id="newPass" type="password" minlength="6" required /></div>
+          <button class="btn primary" type="submit">更新账号密码</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let CFG = {};
+    let POSTS = [];
+    let editingSlug = null;
+
+    const STYLES = ['editorial','overreacted','sidebar','broadsheet','index','garden','retro-os','cyber-hud','zine','timeline'];
+    const PARTICLES = ['off','constellation','dust','rain','snow','matrix','fireflies','sakura','bubbles','waves','aurora'];
+    const CURSORS = ['off','glow','trail','ribbon','ring','crosshair','sparkle','orbit','spotlight'];
+    const CLICKS = ['off','burst','ripple','firework','confetti','shockwave','words'];
+    const UIFX = ['progress','tilt','cardglow','reveal','cursorblink','gridbg','typewriter','magnetic'];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      if (res.status === 401) { showLogin(); throw new Error(data.error || 'Unauthorized'); }
+      return data;
+    }
+
+    function showLogin() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+    }
+    function showApp(user) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('whoSpan').textContent = user;
+      document.getElementById('newUser').value = user;
+      loadAll();
+    }
+
+    async function loadAll() {
+      const [ov, cfg, postsRes] = await Promise.all([api('/api/overview'), api('/api/config'), api('/api/posts')]);
+      CFG = cfg;
+      POSTS = postsRes.posts;
+      renderDash(ov);
+      renderFx();
+      renderProtect();
+      renderPosts();
+    }
+
+    function renderDash(ov) {
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi"><div class="kpi-label">已发布文章</div><div class="kpi-val">${ov.publishedCount}</div><div class="kpi-sub">Public Posts</div></div>
+        <div class="kpi"><div class="kpi-label">草稿箱</div><div class="kpi-val">${ov.draftCount}</div><div class="kpi-sub">draft: true</div></div>
+        <div class="kpi"><div class="kpi-label">全站总字数</div><div class="kpi-val">${(ov.totalWords / 10000).toFixed(1)}万</div><div class="kpi-sub">${ov.totalWords.toLocaleString()} 字</div></div>
+        <div class="kpi"><div class="kpi-label">未提交变更</div><div class="kpi-val">${ov.dirtyFiles}</div><div class="kpi-sub">Git Status</div></div>
+      `;
+      document.getElementById('catBreakdown').innerHTML = ov.categories.map(([c, n]) => `<span class="chip">${c} (${n})</span>`).join('');
+    }
+
+    function renderChipRow(id, list, current, onPick, multi = false) {
+      const el = document.getElementById(id);
+      const set = multi ? new Set((current || '').split(',').filter(Boolean)) : new Set([current]);
+      el.innerHTML = list.map(k => `<button class="chip ${set.has(k) ? 'on' : ''}" type="button" data-k="${k}">${k}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.getAttribute('data-k'))));
+    }
+
+    function renderFx() {
+      renderChipRow('fxStyle', STYLES, CFG.style || 'editorial', k => { CFG.style = k; renderFx(); });
+      renderChipRow('fxParticles', PARTICLES, CFG.particles, k => { CFG.particles = k; renderFx(); });
+      renderChipRow('fxCursor', CURSORS, CFG.cursor, k => { CFG.cursor = k; renderFx(); });
+      renderChipRow('fxClick', CLICKS, CFG.click, k => { CFG.click = k; renderFx(); });
+      renderChipRow('fxUi', UIFX, CFG.uifx, k => {
+        const s = new Set((CFG.uifx || '').split(',').filter(Boolean));
+        if (s.has(k)) s.delete(k); else s.add(k);
+        CFG.uifx = Array.from(s).join(',');
+        renderFx();
+      }, true);
+    }
+
+    function renderProtect() {
+      const toggles = [
+        ['protectCopy', '复制限流与自动附带作者出处', '正文复制 ≥20 字自动追加原文链接，超限自动截断'],
+        ['protectWatermark', '全屏斜向防篡改截图水印', 'Canvas 动态水印 + MutationObserver 篡改锁屏'],
+        ['protectZeroWidth', '零宽字符隐形版权指纹', '在正文段落嵌入不可见签名（自动跳过代码块）'],
+        ['protectNoScript', '禁用 JavaScript 自动屏蔽正文', '通过 <noscript> 拦截禁用脚本绕过保护'],
+        ['protectDrag', '禁止鼠标拖拽文字复制', '拦截正文区 dragstart 绕过 copy 事件'],
+        ['protectPrint', '禁止打印与另存为 PDF', '拦截 ⌘P 并在打印样式中隐藏正文'],
+        ['protectShortcuts', '拦截右键与 F12 / ⌘U / ⌘S 快捷键', '阻止普通搬运党快速查看源码与保存网页']
+      ];
+      document.getElementById('protectPanel').innerHTML = toggles.map(([k, title, desc]) => `
+        <div class="switch-row">
+          <div><strong>${title}</strong><span>${desc}</span></div>
+          <input type="checkbox" data-pk="${k}" ${CFG[k] ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)" />
+        </div>
+      `).join('') + `
+        <div class="switch-row">
+          <div><strong>单次正文复制最大字数</strong><span>超过该字数将自动截断并提示访问原文</span></div>
+          <input class="input" type="number" id="maxCopyInput" value="${CFG.maxCopyChars || 280}" style="width:110px" />
+        </div>
+        <div class="switch-row">
+          <div><strong>水印透明度（${CFG.watermarkOpacity || 0.055}）</strong><span>建议 0.04 ~ 0.09，兼顾观感与截图清晰度</span></div>
+          <input type="range" id="wmOpInput" min="0.02" max="0.15" step="0.005" value="${CFG.watermarkOpacity || 0.055}" style="width:150px;accent-color:var(--accent)" />
+        </div>
+      `;
+    }
+
+    function renderPosts() {
+      const q = (document.getElementById('postSearch').value || '').toLowerCase();
+      const filtered = POSTS.filter(p => !q || p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.slug.includes(q));
+      document.getElementById('postsTbody').innerHTML = filtered.map(p => `
+        <tr>
+          <td><strong>${p.title}</strong><div style="font-size:11.5px;color:var(--ink-3);font-family:var(--mono)">${p.slug}</div></td>
+          <td><span class="pill ${p.draft ? 'draft' : 'pub'}">${p.draft ? '草稿' : '已发布'}</span>${p.featured ? ' <span class="pill">精选</span>' : ''}</td>
+          <td>${p.category || '-'}</td>
+          <td style="font-family:var(--mono)">${p.words}</td>
+          <td style="font-family:var(--mono)">${p.date}</td>
+          <td style="white-space:nowrap">
+            <button class="btn sm" onclick="openEditor('${p.slug}')">编辑</button>
+            <button class="btn sm" onclick="togglePost('${p.slug}', ${!p.draft}, null)">${p.draft ? '发布' : '转草稿'}</button>
+            <button class="btn sm" onclick="togglePost('${p.slug}', null, ${!p.featured})">${p.featured ? '取消精选' : '设精选'}</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.openEditor = async function (slug) {
+      const res = await api('/api/post?slug=' + encodeURIComponent(slug));
+      editingSlug = slug;
+      document.getElementById('editSlugSpan').textContent = slug;
+      document.getElementById('editorArea').value = res.content;
+      document.getElementById('postListPanel').classList.add('hidden');
+      document.getElementById('editorPanel').classList.remove('hidden');
+    };
+
+    window.togglePost = async function (slug, toggleDraft, toggleFeatured) {
+      await api('/api/post', { method: 'POST', body: JSON.stringify({ slug, toggleDraft, toggleFeatured }) });
+      toast('已更新文章状态');
+      loadAll();
+    };
+
+    // Event bindings
+    document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b === btn));
+      document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
+    }));
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      document.getElementById('loginErr').textContent = '';
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: document.getElementById('loginUser').value, password: document.getElementById('loginPass').value })
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById('loginErr').textContent = data.error || '登录失败'; return; }
+      showApp(data.username);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      showLogin();
+    });
+
+    document.getElementById('saveFxBtn').addEventListener('click', async () => {
+      await api('/api/config', { method: 'POST', body: JSON.stringify({ style: CFG.style || 'editorial', particles: CFG.particles, cursor: CFG.cursor, click: CFG.click, uifx: CFG.uifx }) });
+      toast('特效配置已写入 hugo.toml ✓');
+    });
+
+    document.getElementById('saveProtectBtn').addEventListener('click', async () => {
+      const patch = {
+        maxCopyChars: Number(document.getElementById('maxCopyInput').value) || 280,
+        watermarkOpacity: Number(document.getElementById('wmOpInput').value) || 0.055
+      };
+      document.querySelectorAll('[data-pk]').forEach(el => { patch[el.getAttribute('data-pk')] = el.checked; });
+      await api('/api/config', { method: 'POST', body: JSON.stringify(patch) });
+      toast('防护配置已写入 hugo.toml ✓');
+    });
+
+    document.getElementById('postSearch').addEventListener('input', renderPosts);
+    document.getElementById('closeEditorBtn').addEventListener('click', () => {
+      document.getElementById('editorPanel').classList.add('hidden');
+      document.getElementById('postListPanel').classList.remove('hidden');
+    });
+    document.getElementById('savePostBtn').addEventListener('click', async () => {
+      if (!editingSlug) return;
+      await api('/api/post', { method: 'POST', body: JSON.stringify({ slug: editingSlug, content: document.getElementById('editorArea').value }) });
+      toast('文章已保存 ✓');
+      loadAll();
+    });
+    document.getElementById('newPostBtn').addEventListener('click', async () => {
+      const slug = prompt('请输入英文 slug（如 my-new-post）：');
+      if (!slug) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const tpl = `---\ntitle: "新文章标题"\ndate: ${today}T21:00:00+08:00\ndraft: true\ndescription: "一句话摘要。"\ncategories: ["AI 工程实践"]\ntags: ["笔记"]\n---\n\n正文内容...\n`;
+      await api('/api/post', { method: 'POST', body: JSON.stringify({ slug, content: tpl }) });
+      await loadAll();
+      openEditor(slug);
+    });
+
+    document.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', async () => {
+      const action = btn.getAttribute('data-act');
+      const log = document.getElementById('actionLog');
+      log.textContent = `⏳ 正在执行 ${action} ...`;
+      const res = await api('/api/action', { method: 'POST', body: JSON.stringify({ action }) });
+      log.textContent = (res.ok ? '✅ 执行成功\n\n' : '❌ 执行失败\n\n') + (res.output || '');
+      loadAll();
+    }));
+
+    document.getElementById('loadAnalyticsBtn').addEventListener('click', async () => {
+      const st = document.getElementById('analyticsStatus');
+      const body = document.getElementById('analyticsBody');
+      st.textContent = '正在拉取线上访问数据...';
+      const r = await api('/api/analytics');
+      if (!r.ok) { st.textContent = '拉取失败'; body.textContent = r.error; return; }
+      const d = r.data;
+      st.textContent = '已更新';
+      body.innerHTML = `
+        <div style="display:flex;gap:24px;margin-bottom:14px;font-family:var(--mono)">
+          <span><strong>页面 PV：</strong>${d.pv}</span>
+          <span><strong>独立 IP (UV)：</strong>${d.uv}</span>
+        </div>
+        <table class="table"><thead><tr><th>热门路径 Top 10</th><th>访问次数</th></tr></thead>
+        <tbody>${(d.topPaths || []).map(([p, c]) => `<tr><td style="font-family:var(--mono)">${p}</td><td>${c}</td></tr>`).join('')}</tbody></table>
+      `;
+    });
+
+    document.getElementById('passForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const res = await api('/api/auth/password', {
+        method: 'POST',
+        body: JSON.stringify({ newUsername: document.getElementById('newUser').value, newPassword: document.getElementById('newPass').value })
+      });
+      if (res.ok) { toast('账号密码已更新 ✓'); document.getElementById('newPass').value = ''; }
+    });
+
+    // Boot
+    fetch('/api/auth/me').then(r => r.json()).then(d => d.authenticated ? showApp(d.username) : showLogin());
+  </script>
+</body>
+</html>

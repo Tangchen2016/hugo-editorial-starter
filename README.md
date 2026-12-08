@@ -98,7 +98,7 @@
   - 点击图片 Lightbox 放大查看
   - 移动端响应式表格横向滚动
   - 基于分类与标签的「延伸阅读」卡片推荐
-- **原生矢量品牌标**：内联 SVG Logo 与支持 `prefers-color-scheme: dark` 自适应的 `favicon.svg`。
+- **内置零依赖本地管理后台（Blog Studio）**：运行 `npm run studio` 即可在 `http://127.0.0.1:4321` 启动本地可视化后台（Node.js 原生零依赖，首次启动自动生成高强度随机账号密码并以 `scrypt` 加密保存在 `.studio-auth.json`），支持可视化切换 10 套架构 + 32 种特效、管理文章/草稿与在线 Markdown 编辑、配置版权防护开关与一键构建质检。
 - **内置 AI 写作 & 主题设计 Skill**：
   - [`.agents/skills/editorial-blog-write/SKILL.md`](.agents/skills/editorial-blog-write/SKILL.md)：封装暖纸 5 种封面视觉体系、非流程图 SVG 配色、Goldmark/KaTeX 避坑与本地质检脚本；
   - [`.agents/skills/editorial-theme-designer/SKILL.md`](.agents/skills/editorial-theme-designer/SKILL.md)：一句自然语言即可让 AI Agent 为你生成并接入一套新的自定义主题（含浅色/深色双模式与 `/themes/` 预览卡片）。
@@ -112,7 +112,12 @@
 ```bash
 git clone https://github.com/Tangchen2016/hugo-editorial-starter.git
 cd hugo-editorial-starter
+
+# 启动本地预览
 hugo server
+
+# 启动本地可视化管理后台（首次运行会在终端打印随机管理员账号与密码）
+npm run studio
 ```
 
 打开浏览器访问 `http://localhost:1313/` 即可预览。

@@ -1,0 +1,10 @@
+{
+  "name": "hugo-editorial-starter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "node studio/server.mjs",
+    "dev": "hugo server",
+    "build": "hugo --minify --cleanDestinationDir"
+  }
+}
