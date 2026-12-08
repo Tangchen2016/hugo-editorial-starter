@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const HUGO_TOML = path.join(ROOT, 'config/_default/hugo.toml');
 const BLOG_DIR = path.join(ROOT, 'content/blog');
 const AUTH_FILE = path.join(ROOT, '.studio-auth.json');
+const DEPLOY_FILE = path.join(ROOT, '.studio-deploy.json');
 const PORT = Number(process.env.STUDIO_PORT || 4321);
 const SESSION_SECRET = crypto.randomBytes(32).toString('hex');
 const SESSIONS = new Map();
@@ -125,7 +126,9 @@ const PARAM_DEFAULTS = {
   protectNoScript: true,
   protectDrag: true,
   protectPrint: true,
-  protectShortcuts: true
+  protectShortcuts: true,
+  protectAutomation: true,
+  protectAiHoneypot: true
 };
 
 async function readParams() {
@@ -172,8 +175,99 @@ async function runCmd(cmd, timeout = 120000) {
   }
 }
 
+const DEFAULT_DEPLOY = {
+  baseURL: 'https://example.com/',
+  sshHost: '',
+  jumpHost: '',
+  remoteDir: '/var/www/blog',
+  nginxLogGlob: '/var/log/nginx/*access*log*',
+  gitBranch: 'main'
+};
+
+async function readDeployConfig() {
+  let fileCfg = {};
+  try { fileCfg = JSON.parse(await fs.readFile(DEPLOY_FILE, 'utf-8')); } catch {}
+  let tomlUrl = '';
+  try {
+    const txt = await fs.readFile(HUGO_TOML, 'utf-8');
+    const m = txt.match(/^baseURL\s*=\s*["']([^"']+)["']/m);
+    if (m) tomlUrl = m[1];
+  } catch {}
+  return { ...DEFAULT_DEPLOY, ...fileCfg, baseURL: tomlUrl || fileCfg.baseURL || DEFAULT_DEPLOY.baseURL };
+}
+
+async function writeDeployConfig(patch) {
+  const cur = await readDeployConfig();
+  const next = {
+    baseURL: String(patch.baseURL || cur.baseURL).trim(),
+    sshHost: String(patch.sshHost ?? cur.sshHost).trim(),
+    jumpHost: String(patch.jumpHost ?? cur.jumpHost).trim(),
+    remoteDir: String(patch.remoteDir || cur.remoteDir).trim(),
+    nginxLogGlob: String(patch.nginxLogGlob || cur.nginxLogGlob).trim(),
+    gitBranch: String(patch.gitBranch || cur.gitBranch).trim() || 'main'
+  };
+  await fs.writeFile(DEPLOY_FILE, JSON.stringify(next, null, 2), { mode: 0o600 });
+  if (next.baseURL) {
+    const txt = await fs.readFile(HUGO_TOML, 'utf-8');
+    if (/^baseURL\s*=\s*["'][^"']*["']/m.test(txt)) {
+      await fs.writeFile(HUGO_TOML, txt.replace(/^baseURL\s*=\s*["'][^"']*["']/m, `baseURL = ${JSON.stringify(next.baseURL)}`), 'utf-8');
+    }
+  }
+  return next;
+}
+
+function sshFlags(d) {
+  const jump = d.jumpHost ? `-J ${d.jumpHost} ` : '';
+  return `${jump}-o ServerAliveInterval=15 -o ConnectTimeout=10`;
+}
+
 async function fetchRemoteAnalytics() {
-  return { ok: false, error: '请在 studio/server.mjs 中接入你的服务器日志或 Cloudflare Analytics API' };
+  const d = await readDeployConfig();
+  if (!d.sshHost) return { ok: false, error: '请先在「构建与发布」中填写目标服务器 SSH 配置' };
+  const py = `python3 - <<'PY'
+import glob, re, json
+from collections import Counter
+logs = sorted(glob.glob('${d.nginxLogGlob.replace(/'/g, '')}'))
+pv = 0
+ips = set()
+paths = Counter()
+refs = Counter()
+days = Counter()
+pat = re.compile(r'^(\\S+) \\S+ \\S+ \\[(\\d+/\\w+/\\d+):[^\\]]+\\] "GET ([^\\s?]+)[^"]*" (200|304) \\d+ "([^"]*)"')
+for lp in logs[:2]:
+    if lp.endswith('.gz'): continue
+    try:
+        with open(lp, errors='ignore') as f:
+            for line in f:
+                m = pat.match(line)
+                if not m: continue
+                ip, day, p, st, ref = m.groups()
+                if any(p.endswith(ext) for ext in ('.jpg','.png','.svg','.css','.js','.ico','.xml','.json','.txt','.woff2')): continue
+                if p.startswith('/_'): continue
+                pv += 1
+                ips.add(ip)
+                days[day] += 1
+                paths[p] += 1
+                if ref and ref != '-':
+                    refs[ref[:60]] += 1
+    except Exception:
+        pass
+print(json.dumps({
+    'pv': pv,
+    'uv': len(ips),
+    'topPaths': paths.most_common(10),
+    'topRefs': refs.most_common(8),
+    'daily': sorted(days.items())[-14:]
+}))
+PY`;
+  const r = await runCmd(`ssh ${sshFlags(d)} -o BatchMode=yes ${d.sshHost} "${py.replace(/"/g, '\\"')}"`, 20000);
+  if (!r.ok) return { ok: false, error: r.output };
+  try {
+    const lastLine = r.output.split('\n').filter(l => l.trim().startsWith('{')).pop();
+    return { ok: true, data: JSON.parse(lastLine) };
+  } catch (e) {
+    return { ok: false, error: 'Parse error: ' + r.output.slice(0, 300) };
+  }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -272,6 +366,16 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, config: saved });
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/deploy-config') {
+      return sendJson(res, 200, await readDeployConfig());
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/deploy-config') {
+      const body = await readBody(req);
+      const saved = await writeDeployConfig(body);
+      return sendJson(res, 200, { ok: true, deploy: saved });
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/posts') {
       return sendJson(res, 200, { posts: await listPosts() });
     }
@@ -327,9 +431,36 @@ for x in broken + bolds: print('ISSUE:', x)
 PY`);
         return sendJson(res, 200, r);
       }
+      const d = await readDeployConfig();
+      const flags = sshFlags(d);
+      if (action === 'test-ssh') {
+        if (!d.sshHost) return sendJson(res, 200, { ok: false, output: '请先填写目标服务器 SSH 别名或地址' });
+        const r = await runCmd(`ssh ${flags} -o BatchMode=yes ${d.sshHost} 'echo "SSH_CONNECTED_OK: $(hostname) | $(uname -sr)" && ls -ld ${d.remoteDir}'`, 20000);
+        return sendJson(res, 200, r);
+      }
+      if (action === 'deploy-html') {
+        if (!d.sshHost || !d.remoteDir) return sendJson(res, 200, { ok: false, output: '请先配置目标服务器与远程目录' });
+        const r = await runCmd(`set -e
+hugo --minify --cleanDestinationDir
+COPYFILE_DISABLE=1 tar --exclude='*.jpg' -czf /tmp/studio-html.tar.gz -C public .
+scp ${flags} /tmp/studio-html.tar.gz ${d.sshHost}:/tmp/studio-html.tar.gz
+rm -f /tmp/studio-html.tar.gz
+ssh ${flags} ${d.sshHost} 'set -e; mkdir -p ${d.remoteDir}; tar -xzf /tmp/studio-html.tar.gz -C ${d.remoteDir}; rm -f /tmp/studio-html.tar.gz; echo "DEPLOY_HTML_OK"'`);
+        return sendJson(res, 200, r);
+      }
+      if (action === 'deploy-full') {
+        if (!d.sshHost || !d.remoteDir) return sendJson(res, 200, { ok: false, output: '请先配置目标服务器与远程目录' });
+        const r = await runCmd(`set -e
+hugo --minify --cleanDestinationDir
+COPYFILE_DISABLE=1 tar -czf /tmp/studio-full.tar.gz -C public .
+scp ${flags} /tmp/studio-full.tar.gz ${d.sshHost}:/tmp/studio-full.tar.gz
+rm -f /tmp/studio-full.tar.gz
+ssh ${flags} ${d.sshHost} 'set -e; mkdir -p ${d.remoteDir}; rm -rf ${d.remoteDir}/*; tar -xzf /tmp/studio-full.tar.gz -C ${d.remoteDir}; rm -f /tmp/studio-full.tar.gz; echo "DEPLOY_FULL_OK"'`, 180000);
+        return sendJson(res, 200, r);
+      }
       if (action === 'git-push') {
         const msg = (commitMsg || 'chore: update via Blog Studio').replace(/"/g, '\\"');
-        const r = await runCmd(`set -e; git add -A; git diff --cached --quiet && echo "NOTHING_TO_COMMIT" || (git commit -m "${msg}" && git push && echo "GIT_PUSH_OK")`);
+        const r = await runCmd(`set -e; git add -A; git diff --cached --quiet && echo "NOTHING_TO_COMMIT" || (git commit -m "${msg}" && git push origin ${d.gitBranch} && echo "GIT_PUSH_OK")`);
         return sendJson(res, 200, r);
       }
       return sendJson(res, 400, { ok: false, output: 'Unknown action' });
