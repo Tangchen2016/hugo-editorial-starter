@@ -12,41 +12,57 @@
   <tr>
     <td width="50%" align="center">
       <img src="docs/previews/editorial-light.png" alt="Editorial 暖纸纸媒风（浅色）" width="100%" /><br />
-      <strong>Editorial · 暖纸纸媒风（浅色 / 默认）</strong>
+      <strong>1 · Editorial 暖纸纸媒风（默认）</strong>
     </td>
     <td width="50%" align="center">
       <img src="docs/previews/editorial-dark.png" alt="Editorial 暖纸纸媒风（深色）" width="100%" /><br />
-      <strong>Editorial · 暖纸纸媒风（深色）</strong>
+      <strong>1 · Editorial 暖纸纸媒风（深色）</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <img src="docs/previews/engineering-light.png" alt="Engineering 极简工程风" width="100%" /><br />
-      <strong>Engineering · Vercel / Linear 极简工程风</strong>
+      <strong>2 · Engineering Vercel / Linear 极简工程风</strong>
     </td>
     <td width="50%" align="center">
       <img src="docs/previews/minimal-light.png" alt="Minimal 工程师主页风" width="100%" /><br />
-      <strong>Minimal · antfu / Paco 工程师主页风</strong>
+      <strong>3 · Minimal antfu / Paco 工程师主页风</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/terminal-dark.png" alt="Terminal 极客终端风" width="100%" /><br />
+      <strong>4 · Terminal 极客终端风</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/magazine-light.png" alt="Magazine 瑞士刊物风" width="100%" /><br />
+      <strong>5 · Magazine 瑞士刊物风</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/nordic-light.png" alt="Nordic 北欧冷调风" width="100%" /><br />
+      <strong>6 · Nordic 北欧冷调风</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/themes-switcher.png" alt="站内风格切换 Tab 页" width="100%" /><br />
+      <strong>站内「风格」Tab（<code>/themes/</code>）实时切换</strong>
     </td>
   </tr>
 </table>
-
-<details>
-  <summary><strong>点击展开：站内「风格」Tab（<code>/themes/</code>）实时切换界面预览</strong></summary>
-  <p align="center">
-    <img src="docs/previews/themes-switcher.png" alt="风格切换 Tab 页" width="100%" />
-  </p>
-</details>
 
 ---
 
 ## 核心特性
 
-- **内置三套风格 + 在线切换 Tab（`/themes/`）**：
+- **内置六套风格 + 在线切换 Tab（`/themes/`）**：
   - `Editorial`（默认）：Anthropic Research 暖纸纸媒风（`#F6F4EE` × `#1A1917` × `#C85A32`）
   - `Engineering`：Vercel / Linear 极简工程风（纯白/极黑 × 1px 精密网格 × `#0066FF`）
   - `Minimal`：antfu / Paco 工程师主页风（760px 单栏纯文字流，极简留白）
-  - 均支持与右上角深浅色切换正交组合（共 6 种全站视觉体验），并可在 `hugo.toml` 一行锁定默认风格。
+  - `Terminal`：极客终端风（等宽字体 × 直角细边框 × 翡翠绿 `#10B981`）
+  - `Magazine`：瑞士刊物风（零圆角锐利卡片 × 2px 粗黑双线 × 勃艮第酒红 `#8B1E3F`）
+  - `Nordic`：北欧冷调风（冰蓝灰 / 极夜深蓝 × 普鲁士蓝 `#2563EB` 护眼配色）
+  - 全部支持与右上角深浅色切换正交组合（共 **12 种**全站视觉体验），并可在 `hugo.toml` 一行锁定默认风格。
 - **零外部主题依赖**：全站样式、交互与模板仅由 `layouts/` 下 6 个原生 Hugo 模板构成，无需 Node.js、Tailwind 或 Git Submodule。
 - **首页三层信息架构**：最新文章 Hero 卡片 + 跨主题「精选推荐」网格 + 吸顶毛玻璃分类筛选列表。
 - **两级专题分类体系**：通过 `data/category_groups.yaml` 将文章 `categories` 自由归组到宏观知识板块。

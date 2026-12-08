@@ -56,6 +56,9 @@
     .m-editorial { background: #f6f4ee; color: #1a1917; }
     .m-engineering { background: #ffffff; color: #0a0a0a; border-color: #e4e4e7; }
     .m-minimal { background: #fcfcfb; color: #1c1c1e; border-color: #ecece8; }
+    .m-terminal { background: #0b0e0d; color: #e2f1ea; border-color: #23302b; }
+    .m-magazine { background: #ffffff; color: #111111; border-color: #111111; border-radius: 0; }
+    .m-nordic { background: #f2f5f9; color: #162032; border-color: #d8e2ee; }
     .m-bar { display: flex; justify-content: space-between; align-items: center; }
     .m-dot-row { display: flex; gap: 5px; align-items: center; }
     .m-sw { width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); }
@@ -149,8 +152,8 @@
   </style>
 
   <section class="themes-head">
-    <h1>内置三套博客风格</h1>
-    <p>点击下方任意卡片即可实时切换整站视觉（自动记忆在浏览器中，并与右上角「深色 / 浅色」自由组合为 6 种体验）。选定后可点回首页或文章页查看完整效果。</p>
+    <h1>内置六套博客风格</h1>
+    <p>点击下方任意卡片即可实时切换整站视觉（自动记忆在浏览器中，并与右上角「深色 / 浅色」自由组合为 12 种体验）。选定后可点回首页或文章页查看完整效果。</p>
   </section>
 
   <div class="style-grid" id="styleGrid">
@@ -235,13 +238,97 @@
         <button class="style-btn" type="button" data-pick="minimal">切换为工程师主页风</button>
       </div>
     </article>
+
+    <article class="style-card" data-preset="terminal">
+      <div class="style-mockup m-terminal">
+        <div class="m-bar">
+          <div class="m-dot-row">
+            <span class="m-sw" style="background:#0b0e0d;border-color:#374b43"></span>
+            <span class="m-sw" style="background:#e2f1ea"></span>
+            <span class="m-sw" style="background:#10b981"></span>
+          </div>
+          <span class="m-pill" style="background:#18201d;color:#10b981">Mono · 3px</span>
+        </div>
+        <div class="m-lines">
+          <div class="m-h" style="background:#10b981;width:66%"></div>
+          <div class="m-p" style="background:#9db7ab"></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-box" style="background:#111614;border-color:#23302b;border-radius:2px"></div>
+          <div class="m-box" style="background:#111614;border-color:#10b981;border-radius:2px"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Terminal · 极客终端风 <span class="style-tag">Hacker</span></h2>
+        <p>全站等宽字体主导、直角细边框、命令行提示符装饰与翡翠绿强调色，硬核极客与系统底层笔记专属气质。</p>
+      </div>
+      <div class="style-actions">
+        <button class="style-btn" type="button" data-pick="terminal">切换为极客终端风</button>
+      </div>
+    </article>
+
+    <article class="style-card" data-preset="magazine">
+      <div class="style-mockup m-magazine">
+        <div class="m-bar" style="border-bottom:2px solid #111111;padding-bottom:6px">
+          <div class="m-dot-row">
+            <span class="m-sw" style="background:#ffffff"></span>
+            <span class="m-sw" style="background:#111111"></span>
+            <span class="m-sw" style="background:#8b1e3f"></span>
+          </div>
+          <span class="m-pill" style="background:#f5f3f0;color:#111111">Swiss · 0px</span>
+        </div>
+        <div class="m-lines">
+          <div class="m-h" style="background:#111111;width:78%;border-radius:0"></div>
+          <div class="m-p" style="background:#3d3a36;border-radius:0"></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-box" style="border-radius:0;border-color:#111111"></div>
+          <div class="m-box" style="border-radius:0;border-color:#8b1e3f"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Magazine · 瑞士刊物风 <span class="style-tag">Monocle</span></h2>
+        <p>零圆角锐利版式、2px 粗黑报纸双线分割与勃艮第酒红强调色，赋予深度评论与专栏强烈的纸媒编排感。</p>
+      </div>
+      <div class="style-actions">
+        <button class="style-btn" type="button" data-pick="magazine">切换为瑞士刊物风</button>
+      </div>
+    </article>
+
+    <article class="style-card" data-preset="nordic">
+      <div class="style-mockup m-nordic">
+        <div class="m-bar">
+          <div class="m-dot-row">
+            <span class="m-sw" style="background:#f2f5f9"></span>
+            <span class="m-sw" style="background:#162032"></span>
+            <span class="m-sw" style="background:#2563eb"></span>
+          </div>
+          <span class="m-pill" style="background:#e6edf5;color:#2563eb">Nord · 16px</span>
+        </div>
+        <div class="m-lines">
+          <div class="m-h" style="background:#162032;width:68%"></div>
+          <div class="m-p" style="background:#41526b"></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-box" style="border-radius:10px;border-color:#d8e2ee"></div>
+          <div class="m-box" style="border-radius:10px;border-color:#2563eb"></div>
+        </div>
+      </div>
+      <div class="style-meta">
+        <h2>Nordic · 北欧冷调风 <span class="style-tag">Nord</span></h2>
+        <p>柔和冰蓝灰纸底 / 极夜深蓝底、普鲁士蓝强调色与圆润大圆角，冷静理性、长时间阅读温和护眼。</p>
+      </div>
+      <div class="style-actions">
+        <button class="style-btn" type="button" data-pick="nordic">切换为北欧冷调风</button>
+      </div>
+    </article>
   </div>
 
   <section class="style-config-box">
     <h3>设为站点默认风格</h3>
     <p>在 <code>config/_default/hugo.toml</code> 中修改一行 <code>style</code> 参数，即可将任意一套风格设为整站默认值：</p>
     <pre>[params]
-  style = "editorial"   # 可选: "editorial" | "engineering" | "minimal"</pre>
+  style = "editorial"   # 可选: "editorial" | "engineering" | "minimal" | "terminal" | "magazine" | "nordic"</pre>
     <a class="style-foot-link" href="/">切换完成后回首页查看完整效果 →</a>
   </section>
 
@@ -250,7 +337,10 @@
       const labels = {
         editorial: '切换为暖纸纸媒风',
         engineering: '切换为极简工程风',
-        minimal: '切换为工程师主页风'
+        minimal: '切换为工程师主页风',
+        terminal: '切换为极客终端风',
+        magazine: '切换为瑞士刊物风',
+        nordic: '切换为北欧冷调风'
       };
       function syncCards() {
         const cur = document.documentElement.getAttribute('data-style') || 'editorial';

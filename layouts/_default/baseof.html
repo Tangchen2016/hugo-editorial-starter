@@ -8,7 +8,7 @@
       var t = localStorage.getItem('blog-theme');
       var s = localStorage.getItem('blog-style');
       if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-      if (s === 'editorial' || s === 'engineering' || s === 'minimal') document.documentElement.setAttribute('data-style', s);
+      if (s === 'editorial' || s === 'engineering' || s === 'minimal' || s === 'terminal' || s === 'magazine' || s === 'nordic') document.documentElement.setAttribute('data-style', s);
     })();
   </script>
   <title>{{ if .IsHome }}{{ .Site.Params.brand | default .Site.Title }}{{ with .Site.Params.tagline }} · {{ . }}{{ end }}{{ else }}{{ .Title }} · {{ .Site.Params.brand | default .Site.Title }}{{ end }}</title>
@@ -151,6 +151,123 @@
     [data-style="minimal"] .post-row:hover { background: transparent; border-color: var(--border-strong); }
     [data-style="minimal"] .row-title { font-size: 15.5px; font-weight: 500; }
     [data-style="minimal"] .row-pills { margin-top: 4px; }
+
+    /* =====================================================================
+       Style Preset 4: Terminal (极客终端 / Hacker Notes 风)
+       ===================================================================== */
+    [data-style="terminal"] {
+      --bg: #f3f5f4;
+      --surface: #fbfcfb;
+      --soft: #e6ebe8;
+      --border: #cfd8d3;
+      --border-strong: #9fb0a7;
+      --ink: #111815;
+      --ink-2: #3b4c43;
+      --ink-3: #64786d;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --serif: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --sans: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, "PingFang SC", monospace;
+    }
+
+    [data-theme="dark"][data-style="terminal"] {
+      --bg: #0b0e0d;
+      --surface: #111614;
+      --soft: #18201d;
+      --border: #23302b;
+      --border-strong: #374b43;
+      --ink: #e2f1ea;
+      --ink-2: #9db7ab;
+      --ink-3: #698578;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+    }
+
+    [data-style="terminal"] .featured,
+    [data-style="terminal"] .card,
+    [data-style="terminal"] .post-row,
+    [data-style="terminal"] .style-card,
+    [data-style="terminal"] .cat-tab,
+    [data-style="terminal"] .nav-search-btn,
+    [data-style="terminal"] .theme-btn { border-radius: 3px; }
+    [data-style="terminal"] .home-head h1::before { content: "> "; color: var(--accent); }
+    [data-style="terminal"] .brand { font-size: 18px; letter-spacing: -0.02em; }
+
+    /* =====================================================================
+       Style Preset 5: Magazine (瑞士刊物 / Monocle & NYT 风)
+       ===================================================================== */
+    [data-style="magazine"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --soft: #f5f3f0;
+      --border: #1a1917;
+      --border-strong: #1a1917;
+      --ink: #111111;
+      --ink-2: #3d3a36;
+      --ink-3: #6e6a64;
+      --accent: #8b1e3f;
+      --accent-soft: rgba(139, 30, 63, 0.08);
+    }
+
+    [data-theme="dark"][data-style="magazine"] {
+      --bg: #111010;
+      --surface: #181616;
+      --soft: #232020;
+      --border: #4a4543;
+      --border-strong: #857e7b;
+      --ink: #f7f4f0;
+      --ink-2: #c9c3bd;
+      --ink-3: #8f8882;
+      --accent: #e05a7d;
+      --accent-soft: rgba(224, 90, 125, 0.14);
+    }
+
+    [data-style="magazine"] .site-nav { border-bottom: 2px solid var(--border); }
+    [data-style="magazine"] .home-head { border-bottom: 2px solid var(--border); }
+    [data-style="magazine"] .featured,
+    [data-style="magazine"] .card,
+    [data-style="magazine"] .post-row,
+    [data-style="magazine"] .style-card,
+    [data-style="magazine"] .cat-tab,
+    [data-style="magazine"] .row-thumb,
+    [data-style="magazine"] .featured-cover,
+    [data-style="magazine"] .card-cover { border-radius: 0; }
+    [data-style="magazine"] .brand { font-size: 24px; letter-spacing: 0.02em; }
+
+    /* =====================================================================
+       Style Preset 6: Nordic (北欧冷调知识库 / Nord 风)
+       ===================================================================== */
+    [data-style="nordic"] {
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --soft: #e6edf5;
+      --border: #d8e2ee;
+      --border-strong: #b4c5d9;
+      --ink: #162032;
+      --ink-2: #41526b;
+      --ink-3: #6c7f99;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --serif: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    [data-theme="dark"][data-style="nordic"] {
+      --bg: #131822;
+      --surface: #1a2130;
+      --soft: #222b3d;
+      --border: #2a354a;
+      --border-strong: #415270;
+      --ink: #e8eef7;
+      --ink-2: #b2c0d6;
+      --ink-3: #7f91ad;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+    }
+
+    [data-style="nordic"] .featured,
+    [data-style="nordic"] .card,
+    [data-style="nordic"] .style-card { border-radius: 16px; }
+    [data-style="nordic"] .brand { font-family: var(--sans); font-size: 19px; letter-spacing: -0.02em; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: clip; }
@@ -1907,7 +2024,7 @@
       });
 
       window.setBlogStyle = function (styleName) {
-        if (!['editorial', 'engineering', 'minimal'].includes(styleName)) return;
+        if (!['editorial', 'engineering', 'minimal', 'terminal', 'magazine', 'nordic'].includes(styleName)) return;
         html.setAttribute('data-style', styleName);
         localStorage.setItem('blog-style', styleName);
         window.dispatchEvent(new CustomEvent('blog-style-change', { detail: styleName }));
