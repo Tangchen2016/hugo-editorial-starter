@@ -2,7 +2,7 @@
 
 > 一个专注长文阅读体验的 **Hugo 暖纸极简博客模板** —— 零外部主题依赖、开箱即用。
 
-🌐 **线上实装效果**：[https://blog.tangchen02.top/](https://blog.tangchen02.top/) ｜ 🎨 **离线交互预览**：[`docs/theme-preview.html`](docs/theme-preview.html)（下载后用浏览器直接打开即可一键体验三套风格）
+🌐 **线上实装效果**：[https://blog.tangchen02.top/](https://blog.tangchen02.top/) ｜ 🎨 **在线交互式主题预览**：[https://blog.tangchen02.top/theme-preview.html](https://blog.tangchen02.top/theme-preview.html)
 
 ---
 
